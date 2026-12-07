@@ -451,6 +451,11 @@
                 </div>
               </div>
 
+              <label class="flex items-center gap-2 text-xs text-slate-700 dark:text-slate-300 cursor-pointer select-none pt-0.5">
+                <input id="sync-include-images" type="checkbox" checked class="w-4 h-4 rounded accent-sky-600 cursor-pointer" />
+                <span>同时云端同步全部车模图片（自动分片上传，手机与电脑一键互通，无需手动导包）</span>
+              </label>
+
               <div class="flex flex-wrap gap-2 pt-1">
                 <button id="btn-cloud-push" class="flex-1 min-w-[130px] flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs sm:text-sm font-semibold transition">
                   <i data-lucide="cloud-upload" class="w-4 h-4"></i>推送至云端
@@ -461,7 +466,7 @@
               </div>
               <div id="cloud-sync-feedback" class="hidden text-xs p-3 rounded-xl"></div>
               <p class="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed">
-                提示：为保证跨端极速同步，云端 Gist 默认同步所有 108+ 条文字/价格/分类/备注数据；高清图片保存在各设备本地 IndexedDB 中，如需连同图片一起迁移设备，请使用右侧「完整 JSON 备份」。
+                提示：开启「同时云端同步全部车模图片」后，点击「推送至云端」会自动将文字数据与压缩后的图片一并分片存入你的私有 GitHub Gist；在手机或其他电脑点「从云端拉取」即可同时恢复全部文字与图片。
               </p>
             </div>
 
@@ -936,7 +941,7 @@
     }
 
     // ==================== IMAGE COMPRESSION & FUZZY MATCHING ====================
-    function compressImageFile(file, maxWidth = 720, quality = 0.82) {
+    function compressImageFile(file, maxWidth = 600, quality = 0.75) {
       return new Promise((resolve, reject) => {
         const reader = new FileReader();
         reader.onload = (e) => {
@@ -1524,22 +1529,73 @@
       el.textContent = msg;
     }
 
+    function buildImageChunks(maxChunkChars = 420000) {
+      const chunks = [];
+      let current = {};
+      let currentSize = 2;
+      for (const [carId, dataUrl] of state.images.entries()) {
+        const entrySize = carId.length + dataUrl.length + 8;
+        if (currentSize > 2 && currentSize + entrySize > maxChunkChars) {
+          chunks.push(current);
+          current = {};
+          currentSize = 2;
+        }
+        current[carId] = dataUrl;
+        currentSize += entrySize;
+      }
+      if (Object.keys(current).length > 0) chunks.push(current);
+      return chunks;
+    }
+
     async function cloudPush() {
       const { token, gistId } = saveSyncConfig();
+      const includeImages = document.getElementById('sync-include-images').checked;
       if (!token) {
         showCloudFeedback('请先填写 GitHub Personal Access Token（需具备 gist 权限）。', false);
         return;
       }
-      showCloudFeedback('正在推送至云端...', true);
+      const imgChunks = includeImages ? buildImageChunks() : [];
+      showCloudFeedback(includeImages && state.images.size > 0
+        ? `正在推送 ${state.cars.length} 条数据与 ${state.images.size} 张图片（共 ${imgChunks.length} 个分片）至云端，请稍候...`
+        : `正在推送 ${state.cars.length} 条数据至云端...`, true);
       try {
-        const payload = {
-          description: '车模收藏库 Tomica Vault 云端数据',
-          public: false,
-          files: {
-            'tomica_vault_data.json': {
-              content: JSON.stringify({ updatedAt: new Date().toISOString(), cars: state.cars }, null, 2)
-            }
+        const files = {
+          'tomica_vault_data.json': {
+            content: JSON.stringify({
+              updatedAt: new Date().toISOString(),
+              cars: state.cars,
+              imageChunks: includeImages ? imgChunks.length : undefined,
+              imageCount: includeImages ? state.images.size : undefined
+            }, null, 2)
           }
+        };
+        if (includeImages) {
+          imgChunks.forEach((chunkObj, idx) => {
+            files[`tomica_images_${idx}.json`] = { content: JSON.stringify(chunkObj) };
+          });
+          // Clean up potential stale trailing chunks when updating an existing Gist
+          if (gistId) {
+            try {
+              const checkRes = await fetch(`https://api.github.com/gists/${encodeURIComponent(gistId)}`, {
+                headers: { 'Authorization': `Bearer ${token}`, 'Accept': 'application/vnd.github+json' }
+              });
+              if (checkRes.ok) {
+                const existing = await checkRes.json();
+                Object.keys(existing.files || {}).forEach(fname => {
+                  const m = fname.match(/^tomica_images_(\d+)\.json$/);
+                  if (m && parseInt(m[1], 10) >= imgChunks.length) {
+                    files[fname] = null;
+                  }
+                });
+              }
+            } catch (e) {}
+          }
+        }
+
+        const payload = {
+          description: '车模收藏库 Tomica Vault 云端数据（含图片分片）',
+          public: false,
+          files
         };
         const url = gistId ? `https://api.github.com/gists/${encodeURIComponent(gistId)}` : 'https://api.github.com/gists';
         const method = gistId ? 'PATCH' : 'POST';
@@ -1562,20 +1618,32 @@
           saveSyncConfig();
         }
         document.getElementById('sync-status-dot').innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-sky-500"></span>云端已同步`;
-        showCloudFeedback(`云端推送成功！共保存 ${state.cars.length} 条车模记录。Gist ID: ${data.id}`, true);
-        showToast('已同步到云端 Gist', 'success');
+        const imgNote = includeImages ? `及 ${state.images.size} 张图片` : '（仅文字数据）';
+        showCloudFeedback(`云端推送成功！已保存 ${state.cars.length} 条记录${imgNote}。Gist ID: ${data.id}`, true);
+        showToast('数据与图片已同步到云端', 'success');
       } catch (e) {
         showCloudFeedback(`推送失败：${e.message}。请检查 Token 权限或网络连接。`, false);
       }
     }
 
+    async function readGistFileContent(fileObj) {
+      if (!fileObj) return '';
+      if (!fileObj.truncated && typeof fileObj.content === 'string') return fileObj.content;
+      if (fileObj.raw_url) {
+        const r = await fetch(fileObj.raw_url);
+        if (r.ok) return await r.text();
+      }
+      return fileObj.content || '';
+    }
+
     async function cloudPull() {
       const { token, gistId } = saveSyncConfig();
+      const includeImages = document.getElementById('sync-include-images').checked;
       if (!gistId) {
         showCloudFeedback('请先填写要拉取的 Gist ID。', false);
         return;
       }
-      showCloudFeedback('正在从云端拉取...', true);
+      showCloudFeedback('正在从云端拉取数据与图片...', true);
       try {
         const headers = { 'Accept': 'application/vnd.github+json' };
         if (token) headers['Authorization'] = `Bearer ${token}`;
@@ -1586,16 +1654,37 @@
         }
         const data = await res.json();
         const fileObj = data.files && (data.files['tomica_vault_data.json'] || Object.values(data.files)[0]);
-        if (!fileObj || !fileObj.content) throw new Error('Gist 中未找到有效数据文件');
-        const parsed = JSON.parse(fileObj.content);
+        const rawText = await readGistFileContent(fileObj);
+        if (!rawText) throw new Error('Gist 中未找到有效数据文件');
+        const parsed = JSON.parse(rawText);
         const pulledCars = Array.isArray(parsed) ? parsed : parsed.cars;
         if (!Array.isArray(pulledCars)) throw new Error('云端数据格式不正确');
         state.cars = pulledCars;
         saveCars();
+
+        let pulledImgCount = 0;
+        if (includeImages && data.files) {
+          const chunkNames = Object.keys(data.files).filter(n => /^tomica_images_\d+\.json$/.test(n)).sort((a, b) => {
+            return parseInt(a.match(/\d+/)[0], 10) - parseInt(b.match(/\d+/)[0], 10);
+          });
+          for (const cname of chunkNames) {
+            const cText = await readGistFileContent(data.files[cname]);
+            if (!cText) continue;
+            try {
+              const chunkMap = JSON.parse(cText);
+              Object.entries(chunkMap).forEach(([carId, dataUrl]) => {
+                saveImageToDB(carId, dataUrl);
+                pulledImgCount++;
+              });
+            } catch (e) {}
+          }
+        }
+
         renderAll();
         document.getElementById('sync-status-dot').innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-sky-500"></span>云端已同步`;
-        showCloudFeedback(`拉取成功！已更新 ${state.cars.length} 条记录（更新时间：${parsed.updatedAt ? new Date(parsed.updatedAt).toLocaleString('zh-CN') : '刚刚'}）。`, true);
-        showToast(`已从云端同步 ${state.cars.length} 条记录`, 'success');
+        const imgMsg = pulledImgCount > 0 ? `、${pulledImgCount} 张图片` : '';
+        showCloudFeedback(`拉取成功！已同步 ${state.cars.length} 条记录${imgMsg}（更新时间：${parsed.updatedAt ? new Date(parsed.updatedAt).toLocaleString('zh-CN') : '刚刚'}）。`, true);
+        showToast(`已从云端同步 ${state.cars.length} 条记录${imgMsg}`, 'success');
       } catch (e) {
         showCloudFeedback(`拉取失败：${e.message}`, false);
       }
