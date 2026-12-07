@@ -46,9 +46,40 @@
       to { opacity: 1; transform: translateY(0); }
     }
     .animate-in { animation: fadeSlideUp 0.22s ease-out both; }
+    .wall-carbon {
+      background-color: #0b0e14;
+      background-image:
+        radial-gradient(rgba(255,255,255,0.06) 1px, transparent 0),
+        radial-gradient(rgba(255,255,255,0.04) 1px, transparent 0);
+      background-size: 16px 16px;
+      background-position: 0 0, 8px 8px;
+    }
+    .wall-showroom {
+      background: radial-gradient(ellipse at 50% 0%, rgba(225,29,72,0.28) 0%, rgba(15,23,42,0.96) 55%, #07090e 100%);
+    }
+    .wall-grid {
+      background-color: #0c1424;
+      background-image:
+        linear-gradient(rgba(56,189,248,0.12) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(56,189,248,0.12) 1px, transparent 1px);
+      background-size: 28px 28px;
+    }
+    .wall-track {
+      background: linear-gradient(135deg, #1f0a12 0%, #0d111a 48%, #261408 100%);
+    }
+    .wall-wood {
+      background: repeating-linear-gradient(90deg, #271a12 0px, #2f2017 18px, #241710 36px, #35241a 54px);
+    }
+    body.has-wallpaper { background-color: transparent !important; }
   </style>
 </head>
 <body class="bg-slate-50 text-slate-900 dark:bg-tomica-dark dark:text-slate-100 min-h-screen overflow-x-hidden selection:bg-rose-500/30">
+
+  <!-- Global Background Wall Layer -->
+  <div id="bg-wall-container" class="hidden fixed inset-0 -z-10 pointer-events-none overflow-hidden">
+    <div id="bg-wall-visual" class="w-full h-full bg-cover bg-center transition-all duration-300 scale-105"></div>
+    <div id="bg-wall-overlay" class="absolute inset-0 bg-slate-950 transition-opacity duration-200" style="opacity: 0.45"></div>
+  </div>
 
   <!-- Desktop Left Sidebar + Main Shell -->
   <div class="flex min-h-screen">
@@ -102,6 +133,9 @@
           <button id="btn-add-desktop" class="flex-1 flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-sm font-semibold shadow-md shadow-rose-600/20 transition">
             <i data-lucide="plus" class="w-4 h-4"></i>新增车模
           </button>
+          <button id="btn-wall-desktop" title="选取背景墙" class="p-2.5 rounded-xl bg-slate-100 dark:bg-tomica-card hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-tomica-border transition">
+            <i data-lucide="image" class="w-4 h-4"></i>
+          </button>
           <button id="btn-theme-desktop" title="切换深浅主题" class="p-2.5 rounded-xl bg-slate-100 dark:bg-tomica-card hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-tomica-border transition">
             <i data-lucide="sun" class="w-4 h-4 hidden dark:block"></i>
             <i data-lucide="moon" class="w-4 h-4 block dark:hidden"></i>
@@ -124,6 +158,9 @@
           </div>
         </div>
         <div class="flex items-center gap-1.5 shrink-0">
+          <button id="btn-wall-mobile" title="选取背景墙" class="p-2 rounded-lg bg-slate-100 dark:bg-tomica-card text-slate-600 dark:text-slate-300">
+            <i data-lucide="image" class="w-4 h-4"></i>
+          </button>
           <button id="btn-theme-mobile" title="切换主题" class="p-2 rounded-lg bg-slate-100 dark:bg-tomica-card text-slate-600 dark:text-slate-300">
             <i data-lucide="sun" class="w-4 h-4 hidden dark:block"></i>
             <i data-lucide="moon" class="w-4 h-4 block dark:hidden"></i>
@@ -393,6 +430,15 @@
             <div class="w-full h-2.5 bg-slate-200 dark:bg-slate-800 rounded-full overflow-hidden">
               <div id="photo-center-bar" class="h-full bg-gradient-to-r from-rose-500 to-amber-500 rounded-full transition-all duration-300" style="width: 0%"></div>
             </div>
+            <div id="batch-progress-wrap" class="hidden space-y-1.5 pt-1">
+              <div class="flex items-center justify-between text-xs">
+                <span id="batch-progress-label" class="text-slate-600 dark:text-slate-300 font-medium truncate">正在读取图片...</span>
+                <span id="batch-progress-pct" class="font-mono font-bold text-rose-500 shrink-0">0%</span>
+              </div>
+              <div class="w-full h-2 bg-slate-200 dark:bg-slate-800 rounded-full overflow-hidden">
+                <div id="batch-progress-bar" class="h-full bg-gradient-to-r from-rose-500 to-amber-500 rounded-full transition-all duration-100" style="width: 0%"></div>
+              </div>
+            </div>
             <div id="batch-match-log" class="hidden text-xs p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-700 dark:text-emerald-300"></div>
           </div>
 
@@ -463,6 +509,16 @@
                 <button id="btn-cloud-pull" class="flex-1 min-w-[130px] flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-semibold transition">
                   <i data-lucide="cloud-download" class="w-4 h-4"></i>从云端拉取
                 </button>
+              </div>
+              <!-- Cloud Sync Progress Bar -->
+              <div id="cloud-progress-wrap" class="hidden space-y-1.5 pt-1">
+                <div class="flex items-center justify-between text-xs">
+                  <span id="cloud-progress-label" class="text-slate-600 dark:text-slate-300 font-medium truncate">准备中...</span>
+                  <span id="cloud-progress-pct" class="font-mono font-bold text-sky-500 shrink-0">0%</span>
+                </div>
+                <div class="w-full h-2.5 bg-slate-200 dark:bg-slate-800 rounded-full overflow-hidden">
+                  <div id="cloud-progress-bar" class="h-full bg-gradient-to-r from-sky-500 to-emerald-500 rounded-full transition-all duration-150" style="width: 0%"></div>
+                </div>
               </div>
               <div id="cloud-sync-feedback" class="hidden text-xs p-3 rounded-xl"></div>
               <p class="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed">
@@ -557,22 +613,36 @@
 
       <!-- Modal Body -->
       <form id="car-form" class="flex-1 overflow-y-auto p-5 space-y-4">
-        <!-- Photo Preview & Upload Area -->
-        <div class="flex flex-col sm:flex-row items-center gap-4 p-3.5 rounded-2xl bg-slate-50 dark:bg-tomica-card border border-slate-200 dark:border-tomica-border">
-          <div id="modal-photo-preview" class="w-full sm:w-44 aspect-[4/3] rounded-xl overflow-hidden shrink-0 flex items-center justify-center bg-slate-200 dark:bg-slate-900"></div>
-          <div class="flex-1 w-full space-y-2">
-            <div class="text-xs font-semibold text-slate-700 dark:text-slate-200">车模实拍/封绘图</div>
-            <p class="text-[11px] text-slate-500 dark:text-slate-400">支持手机拍照或本地选图，自动压缩保存。</p>
-            <div class="flex flex-wrap gap-2 pt-1">
-              <label class="cursor-pointer inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-500 text-white text-xs font-semibold transition">
-                <i data-lucide="image-plus" class="w-3.5 h-3.5"></i>上传 / 更换图片
-                <input id="modal-photo-input" type="file" accept="image/*" class="hidden" />
-              </label>
-              <button type="button" id="btn-remove-modal-photo" class="hidden inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-xs font-medium hover:bg-slate-300 dark:hover:bg-slate-700 transition">
-                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>移除图片
-              </button>
+        <!-- Multi-Photo Gallery (Up to 5 Photos) -->
+        <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-tomica-card border border-slate-200 dark:border-tomica-border space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <div class="text-xs font-semibold text-slate-700 dark:text-slate-200">车模多角度图集 <span id="modal-photo-counter" class="text-rose-500 font-mono">(0/5)</span></div>
+              <p class="text-[11px] text-slate-500 dark:text-slate-400">每台车模最多上传 5 张图片，第 1 张为展柜封面。</p>
+            </div>
+            <label id="modal-photo-upload-btn" class="cursor-pointer inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-500 text-white text-xs font-semibold transition shrink-0">
+              <i data-lucide="image-plus" class="w-3.5 h-3.5"></i>添加图片
+              <input id="modal-photo-input" type="file" accept="image/*" multiple class="hidden" />
+            </label>
+          </div>
+
+          <!-- Active Large Preview -->
+          <div class="relative w-full aspect-[16/10] max-h-60 rounded-xl overflow-hidden bg-slate-200 dark:bg-slate-900 flex items-center justify-center">
+            <div id="modal-photo-preview" class="w-full h-full flex items-center justify-center"></div>
+            <button type="button" id="btn-photo-prev" class="hidden absolute left-2 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-black/55 hover:bg-black/75 text-white flex items-center justify-center backdrop-blur-sm transition">
+              <i data-lucide="chevron-left" class="w-4 h-4"></i>
+            </button>
+            <button type="button" id="btn-photo-next" class="hidden absolute right-2 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-black/55 hover:bg-black/75 text-white flex items-center justify-center backdrop-blur-sm transition">
+              <i data-lucide="chevron-right" class="w-4 h-4"></i>
+            </button>
+            <div id="modal-photo-actions" class="hidden absolute bottom-2 right-2 flex items-center gap-1.5">
+              <button type="button" id="btn-set-cover-photo" class="px-2.5 py-1 rounded-lg bg-black/65 hover:bg-amber-500 text-white text-[11px] font-medium backdrop-blur-sm transition">设为封面</button>
+              <button type="button" id="btn-remove-modal-photo" class="px-2.5 py-1 rounded-lg bg-black/65 hover:bg-rose-600 text-white text-[11px] font-medium backdrop-blur-sm transition">删除此图</button>
             </div>
           </div>
+
+          <!-- 5-Slot Thumbnail Strip -->
+          <div id="modal-photo-thumbs" class="grid grid-cols-5 gap-2"></div>
         </div>
 
         <!-- Form Fields Grid -->
@@ -707,6 +777,64 @@
     </div>
   </div>
 
+  <!-- ==================== WALLPAPER PICKER MODAL ==================== -->
+  <div id="wall-modal" class="hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/65 backdrop-blur-sm p-0 sm:p-4">
+    <div class="bg-white dark:bg-tomica-panel w-full sm:max-w-lg max-h-[90vh] rounded-t-3xl sm:rounded-2xl border border-slate-200 dark:border-tomica-border shadow-2xl flex flex-col overflow-hidden animate-in">
+      <div class="px-5 py-4 border-b border-slate-200 dark:border-tomica-border flex items-center justify-between">
+        <div>
+          <h3 class="font-bold text-base">展柜背景墙设置</h3>
+          <p class="text-xs text-slate-500 dark:text-slate-400">选择内置车库主题或上传自定义背景墙图片</p>
+        </div>
+        <button id="btn-close-wall-modal" class="p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500 transition">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <div class="p-5 overflow-y-auto space-y-4">
+        <!-- Preset Wallpapers -->
+        <div class="space-y-2">
+          <div class="text-xs font-semibold text-slate-700 dark:text-slate-200">内置精选展柜背景墙</div>
+          <div id="wall-presets-grid" class="grid grid-cols-3 gap-2.5"></div>
+        </div>
+
+        <!-- Custom Image Upload -->
+        <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-tomica-card border border-slate-200 dark:border-tomica-border flex items-center justify-between gap-3">
+          <div class="min-w-0">
+            <div class="text-xs font-semibold text-slate-700 dark:text-slate-200">自定义本地背景墙</div>
+            <p class="text-[11px] text-slate-500 dark:text-slate-400 truncate">上传车库、赛道或展柜实拍图作为背景</p>
+          </div>
+          <label class="cursor-pointer shrink-0 inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-semibold transition">
+            <i data-lucide="upload" class="w-3.5 h-3.5"></i>上传图片
+            <input id="input-custom-wall" type="file" accept="image/*" class="hidden" />
+          </label>
+        </div>
+
+        <!-- Dimming & Blur Sliders -->
+        <div class="space-y-3 pt-1">
+          <div>
+            <div class="flex justify-between text-xs mb-1">
+              <span class="text-slate-600 dark:text-slate-300">背景暗度遮罩（保证文字清晰）</span>
+              <span id="wall-dim-val" class="font-mono font-semibold text-rose-500">45%</span>
+            </div>
+            <input id="input-wall-dim" type="range" min="0" max="85" step="5" value="45" class="w-full accent-rose-600 cursor-pointer" />
+          </div>
+          <div>
+            <div class="flex justify-between text-xs mb-1">
+              <span class="text-slate-600 dark:text-slate-300">背景柔化模糊度</span>
+              <span id="wall-blur-val" class="font-mono font-semibold text-rose-500">0px</span>
+            </div>
+            <input id="input-wall-blur" type="range" min="0" max="16" step="1" value="0" class="w-full accent-rose-600 cursor-pointer" />
+          </div>
+        </div>
+      </div>
+
+      <div class="px-5 py-3.5 border-t border-slate-200 dark:border-tomica-border flex items-center justify-between bg-slate-50/80 dark:bg-tomica-card/50">
+        <button id="btn-reset-wall" class="px-3.5 py-2 rounded-xl text-xs font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition">恢复默认纯色</button>
+        <button id="btn-done-wall" class="px-5 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-semibold transition">完成</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Toast Container -->
   <div id="toast-container" class="fixed top-4 right-4 z-[70] space-y-2 pointer-events-none max-w-xs w-full"></div>
 
@@ -719,17 +847,30 @@
     const STORAGE_KEY_CARS = 'tomica_vault_cars_v1';
     const STORAGE_KEY_THEME = 'tomica_vault_theme_v1';
     const STORAGE_KEY_SYNC = 'tomica_vault_sync_cfg_v1';
+    const STORAGE_KEY_WALL = 'tomica_vault_wall_v1';
+    const WALL_DB_ID = '__app_custom_wallpaper__';
+    const MAX_CAR_PHOTOS = 5;
+
+    const WALL_PRESETS = [
+      { id: 'default', name: '默认纯净', cls: 'bg-slate-900', previewStyle: 'background: linear-gradient(135deg,#0f172a,#1e293b)' },
+      { id: 'carbon', name: '碳纤维车库', cls: 'wall-carbon', previewStyle: 'background-color:#0b0e14;background-image:radial-gradient(rgba(255,255,255,0.18) 1px,transparent 0);background-size:8px 8px' },
+      { id: 'showroom', name: '暗夜展厅', cls: 'wall-showroom', previewStyle: 'background:radial-gradient(ellipse at 50% 0%,rgba(225,29,72,0.5),#07090e 80%)' },
+      { id: 'grid', name: '蓝图网格', cls: 'wall-grid', previewStyle: 'background-color:#0c1424;background-image:linear-gradient(rgba(56,189,248,0.28) 1px,transparent 1px),linear-gradient(90deg,rgba(56,189,248,0.28) 1px,transparent 1px);background-size:12px 12px' },
+      { id: 'track', name: '红黑赛道', cls: 'wall-track', previewStyle: 'background:linear-gradient(135deg,#4c0519,#0d111a 55%,#451a03)' },
+      { id: 'wood', name: '胡桃木展柜', cls: 'wall-wood', previewStyle: 'background:repeating-linear-gradient(90deg,#271a12 0,#382519 10px,#21150e 20px)' },
+    ];
 
     // ==================== STATE ====================
     const state = {
       cars: [],
-      images: new Map(), // carId -> compressed dataURL
+      images: new Map(), // carId -> string[] (up to 5 compressed dataURLs)
+      wallpaper: { type: 'default', dim: 45, blur: 0, customDataUrl: null },
       view: 'gallery',
       layout: 'grid',
       theme: 'dark',
       editingId: null,
-      pendingPhotoDataUrl: null,
-      photoRemoved: false,
+      modalPhotos: [], // working copy of up to 5 dataURLs inside edit modal
+      modalPhotoIdx: 0,
       unmatchedFiles: [], // { name, dataUrl }
       filters: {
         search: '',
@@ -771,6 +912,26 @@
       });
     }
 
+    function normalizeImgArray(val) {
+      if (!val) return [];
+      if (Array.isArray(val)) return val.filter(x => typeof x === 'string' && x.length > 0).slice(0, MAX_CAR_PHOTOS);
+      if (typeof val === 'string') return [val];
+      return [];
+    }
+
+    function getCarImages(carId) {
+      return state.images.get(carId) || [];
+    }
+
+    function getCarCover(carId) {
+      const arr = getCarImages(carId);
+      return arr.length ? arr[0] : null;
+    }
+
+    function hasCarImages(carId) {
+      return getCarImages(carId).length > 0;
+    }
+
     async function loadAllImagesFromDB() {
       const db = await openImageDB();
       if (!db) return;
@@ -780,7 +941,14 @@
           const store = tx.objectStore('images');
           const req = store.getAll();
           req.onsuccess = () => {
-            (req.result || []).forEach(item => state.images.set(item.id, item.dataUrl));
+            (req.result || []).forEach(item => {
+              if (item.id === WALL_DB_ID) {
+                state.wallpaper.customDataUrl = item.dataUrl || null;
+                return;
+              }
+              const arr = normalizeImgArray(item.dataUrls || item.dataUrl);
+              if (arr.length) state.images.set(item.id, arr);
+            });
             resolve();
           };
           req.onerror = () => resolve();
@@ -788,12 +956,38 @@
       });
     }
 
-    function saveImageToDB(carId, dataUrl) {
-      state.images.set(carId, dataUrl);
+    function saveCarImagesToDB(carId, dataUrls) {
+      const arr = normalizeImgArray(dataUrls);
+      if (arr.length === 0) {
+        deleteImageFromDB(carId);
+        return;
+      }
+      state.images.set(carId, arr);
       if (!idbInstance) return;
       try {
         const tx = idbInstance.transaction('images', 'readwrite');
-        tx.objectStore('images').put({ id: carId, dataUrl });
+        tx.objectStore('images').put({ id: carId, dataUrl: arr[0], dataUrls: arr });
+      } catch (e) {}
+    }
+
+    // Convenience: set/update cover image while preserving extra photos 2-5
+    function saveImageToDB(carId, dataUrlOrArr) {
+      if (Array.isArray(dataUrlOrArr)) {
+        saveCarImagesToDB(carId, dataUrlOrArr);
+        return;
+      }
+      const existing = getCarImages(carId);
+      const next = existing.length > 1 ? [dataUrlOrArr, ...existing.slice(1)] : [dataUrlOrArr];
+      saveCarImagesToDB(carId, next);
+    }
+
+    function saveWallpaperToDB(dataUrl) {
+      state.wallpaper.customDataUrl = dataUrl;
+      if (!idbInstance) return;
+      try {
+        const tx = idbInstance.transaction('images', 'readwrite');
+        if (dataUrl) tx.objectStore('images').put({ id: WALL_DB_ID, dataUrl });
+        else tx.objectStore('images').delete(WALL_DB_ID);
       } catch (e) {}
     }
 
@@ -807,11 +1001,14 @@
     }
 
     function clearAllImagesDB() {
+      const keepWall = state.wallpaper.customDataUrl;
       state.images.clear();
       if (!idbInstance) return;
       try {
         const tx = idbInstance.transaction('images', 'readwrite');
-        tx.objectStore('images').clear();
+        const store = tx.objectStore('images');
+        store.clear();
+        if (keepWall) store.put({ id: WALL_DB_ID, dataUrl: keepWall });
       } catch (e) {}
     }
 
@@ -886,9 +1083,12 @@
     }
 
     function renderCardMedia(car) {
-      const imgUrl = state.images.get(car.id);
-      if (imgUrl) {
-        return `<img src="${imgUrl}" alt="${esc(car.name)}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" loading="lazy" />`;
+      const imgs = getCarImages(car.id);
+      if (imgs.length > 0) {
+        const badge = imgs.length > 1
+          ? `<span class="absolute bottom-2 right-2 px-1.5 py-0.5 rounded-md text-[10px] font-mono font-semibold bg-black/65 backdrop-blur-sm text-white">${imgs.length}/${MAX_CAR_PHOTOS}图</span>`
+          : '';
+        return `<img src="${imgs[0]}" alt="${esc(car.name)}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" loading="lazy" />${badge}`;
       }
       const box = getBoxStyle(car.series);
       const swatch = getColorSwatch(car.color);
@@ -1009,9 +1209,21 @@
       }
       let matched = 0;
       const unmatched = [];
-      showToast(`正在扫描并匹配 ${files.length} 张图片...`, 'info');
+      const bpWrap = document.getElementById('batch-progress-wrap');
+      const bpLabel = document.getElementById('batch-progress-label');
+      const bpPct = document.getElementById('batch-progress-pct');
+      const bpBar = document.getElementById('batch-progress-bar');
+      bpWrap.classList.remove('hidden');
+      bpBar.style.width = '0%';
+      bpPct.textContent = '0%';
+      showToast(`开始扫描并匹配 ${files.length} 张图片...`, 'info');
 
-      for (const file of files) {
+      for (let i = 0; i < files.length; i++) {
+        const file = files[i];
+        const pct = Math.round(((i + 1) / files.length) * 100);
+        bpLabel.textContent = `正在处理 (${i + 1}/${files.length})：${file.name}`;
+        bpPct.textContent = `${pct}%`;
+        bpBar.style.width = `${pct}%`;
         const dataUrl = await compressImageFile(file);
         const car = findBestCarMatch(file.name);
         if (car) {
@@ -1021,6 +1233,7 @@
           unmatched.push({ name: file.name, dataUrl });
         }
       }
+      bpLabel.textContent = `处理完成（共 ${files.length} 张）`;
 
       state.unmatchedFiles = [...unmatched, ...state.unmatchedFiles].slice(0, 60);
       const logEl = document.getElementById('batch-match-log');
@@ -1190,7 +1403,7 @@
         gridEl.classList.add('hidden');
         tableWrap.classList.remove('hidden');
         document.getElementById('cars-table-body').innerHTML = list.map(car => {
-          const img = state.images.get(car.id);
+          const img = getCarCover(car.id);
           const thumb = img
             ? `<img src="${img}" class="w-12 h-9 rounded-lg object-cover border border-slate-200 dark:border-slate-700" />`
             : `<div class="w-12 h-9 rounded-lg bg-slate-100 dark:bg-tomica-card border border-slate-200 dark:border-slate-700 flex items-center justify-center text-[10px] text-slate-400">待配图</div>`;
@@ -1451,16 +1664,88 @@
       if (window.lucide) lucide.createIcons();
     }
 
-    // ==================== CAR MODAL (ADD / EDIT) ====================
+    // ==================== CAR MODAL (ADD / EDIT + 5-PHOTO GALLERY) ====================
+    function renderModalPhotoGallery() {
+      const photos = state.modalPhotos;
+      const count = photos.length;
+      if (state.modalPhotoIdx >= count) state.modalPhotoIdx = Math.max(0, count - 1);
+
+      document.getElementById('modal-photo-counter').textContent = `(${count}/${MAX_CAR_PHOTOS})`;
+      const uploadBtn = document.getElementById('modal-photo-upload-btn');
+      uploadBtn.classList.toggle('opacity-50', count >= MAX_CAR_PHOTOS);
+      uploadBtn.classList.toggle('pointer-events-none', count >= MAX_CAR_PHOTOS);
+
+      const preview = document.getElementById('modal-photo-preview');
+      const prevBtn = document.getElementById('btn-photo-prev');
+      const nextBtn = document.getElementById('btn-photo-next');
+      const actions = document.getElementById('modal-photo-actions');
+      const coverBtn = document.getElementById('btn-set-cover-photo');
+
+      if (count > 0) {
+        preview.innerHTML = `<img src="${photos[state.modalPhotoIdx]}" class="w-full h-full object-contain bg-black/40" />`;
+        actions.classList.remove('hidden');
+        coverBtn.classList.toggle('hidden', state.modalPhotoIdx === 0);
+        prevBtn.classList.toggle('hidden', count <= 1);
+        nextBtn.classList.toggle('hidden', count <= 1);
+      } else {
+        const car = state.editingId ? state.cars.find(c => c.id === state.editingId) : null;
+        preview.innerHTML = car ? renderCardMedia({ ...car, id: '__preview_empty__' }) : `<div class="text-xs text-slate-400 text-center p-4">暂未上传图片（最多可添加 5 张）</div>`;
+        actions.classList.add('hidden');
+        prevBtn.classList.add('hidden');
+        nextBtn.classList.add('hidden');
+      }
+
+      const thumbsWrap = document.getElementById('modal-photo-thumbs');
+      let html = '';
+      for (let i = 0; i < MAX_CAR_PHOTOS; i++) {
+        if (i < count) {
+          const isSelected = i === state.modalPhotoIdx;
+          html += `
+            <button type="button" data-thumb-idx="${i}" class="modal-thumb relative aspect-[4/3] rounded-lg overflow-hidden border-2 transition ${isSelected ? 'border-rose-500 ring-2 ring-rose-500/30' : 'border-slate-200 dark:border-slate-700 opacity-80 hover:opacity-100'}">
+              <img src="${photos[i]}" class="w-full h-full object-cover" />
+              ${i === 0 ? '<span class="absolute top-0.5 left-0.5 px-1 py-0.2 rounded bg-rose-600 text-[9px] text-white font-bold">封面</span>' : `<span class="absolute top-0.5 left-0.5 px-1 rounded bg-black/60 text-[9px] text-white font-mono">${i + 1}</span>`}
+            </button>
+          `;
+        } else {
+          html += `
+            <label class="cursor-pointer aspect-[4/3] rounded-lg border border-dashed border-slate-300 dark:border-slate-700 hover:border-rose-500 flex flex-col items-center justify-center text-slate-400 hover:text-rose-500 transition bg-white/50 dark:bg-tomica-panel/50">
+              <span class="text-base leading-none">+</span>
+              <span class="text-[9px] mt-0.5">图 ${i + 1}</span>
+              <input type="file" accept="image/*" multiple class="modal-slot-upload hidden" />
+            </label>
+          `;
+        }
+      }
+      thumbsWrap.innerHTML = html;
+      if (window.lucide) lucide.createIcons();
+    }
+
+    async function addPhotosToModal(fileList) {
+      const files = Array.from(fileList || []).filter(f => f.type.startsWith('image/') || /\.(png|jpe?g|webp|gif)$/i.test(f.name));
+      if (!files.length) return;
+      const remain = MAX_CAR_PHOTOS - state.modalPhotos.length;
+      if (remain <= 0) {
+        showToast(`每台车模最多上传 ${MAX_CAR_PHOTOS} 张图片`, 'error');
+        return;
+      }
+      const picked = files.slice(0, remain);
+      for (const f of picked) {
+        const dataUrl = await compressImageFile(f);
+        state.modalPhotos.push(dataUrl);
+      }
+      state.modalPhotoIdx = state.modalPhotos.length - 1;
+      const form = document.getElementById('car-form');
+      if (!form.elements.imageFile.value && picked[0]) form.elements.imageFile.value = picked[0].name;
+      renderModalPhotoGallery();
+      if (files.length > remain) {
+        showToast(`已添加 ${picked.length} 张（上限 ${MAX_CAR_PHOTOS} 张）`, 'info');
+      }
+    }
+
     function openCarModal(carId = null) {
       state.editingId = carId;
-      state.pendingPhotoDataUrl = null;
-      state.photoRemoved = false;
-
       const form = document.getElementById('car-form');
       const deleteBtn = document.getElementById('btn-delete-car');
-      const removePhotoBtn = document.getElementById('btn-remove-modal-photo');
-      const preview = document.getElementById('modal-photo-preview');
 
       if (carId) {
         const car = state.cars.find(c => c.id === carId);
@@ -1472,36 +1757,29 @@
         Object.keys(car).forEach(k => {
           if (form.elements[k]) form.elements[k].value = car[k] == null ? '' : car[k];
         });
-
-        const existingImg = state.images.get(carId);
-        if (existingImg) {
-          preview.innerHTML = `<img src="${existingImg}" class="w-full h-full object-cover" />`;
-          removePhotoBtn.classList.remove('hidden');
-        } else {
-          preview.innerHTML = renderCardMedia(car);
-          removePhotoBtn.classList.add('hidden');
-        }
+        state.modalPhotos = [...getCarImages(carId)];
+        state.modalPhotoIdx = 0;
       } else {
         document.getElementById('modal-title').textContent = '新增车模藏品';
-        document.getElementById('modal-subtitle').textContent = '填写参数并可选上传实拍图';
+        document.getElementById('modal-subtitle').textContent = '填写参数并可上传最多 5 张实拍图';
         deleteBtn.classList.add('hidden');
-        removePhotoBtn.classList.add('hidden');
         form.reset();
         form.elements.manufacturer.value = '多美卡（Tomica）';
         form.elements.quantity.value = 1;
         form.elements.buyDate.value = new Date().toISOString().slice(0, 10);
-        preview.innerHTML = `<div class="text-xs text-slate-400 text-center p-4">暂未上传图片</div>`;
+        state.modalPhotos = [];
+        state.modalPhotoIdx = 0;
       }
 
+      renderModalPhotoGallery();
       document.getElementById('car-modal').classList.remove('hidden');
-      if (window.lucide) lucide.createIcons();
     }
 
     function closeCarModal() {
       document.getElementById('car-modal').classList.add('hidden');
       state.editingId = null;
-      state.pendingPhotoDataUrl = null;
-      state.photoRemoved = false;
+      state.modalPhotos = [];
+      state.modalPhotoIdx = 0;
     }
 
     // ==================== CLOUD SYNC (GITHUB GIST) ====================
@@ -1529,22 +1807,84 @@
       el.textContent = msg;
     }
 
+    function countTotalPhotos() {
+      let total = 0;
+      for (const arr of state.images.values()) total += normalizeImgArray(arr).length;
+      return total;
+    }
+
     function buildImageChunks(maxChunkChars = 420000) {
       const chunks = [];
       let current = {};
       let currentSize = 2;
-      for (const [carId, dataUrl] of state.images.entries()) {
-        const entrySize = carId.length + dataUrl.length + 8;
+      for (const [carId, val] of state.images.entries()) {
+        const arr = normalizeImgArray(val);
+        if (!arr.length) continue;
+        const entrySize = JSON.stringify(arr).length + carId.length + 6;
         if (currentSize > 2 && currentSize + entrySize > maxChunkChars) {
           chunks.push(current);
           current = {};
           currentSize = 2;
         }
-        current[carId] = dataUrl;
+        current[carId] = arr;
         currentSize += entrySize;
       }
       if (Object.keys(current).length > 0) chunks.push(current);
       return chunks;
+    }
+
+    function setCloudProgress(show, pct = 0, label = '') {
+      const wrap = document.getElementById('cloud-progress-wrap');
+      const bar = document.getElementById('cloud-progress-bar');
+      const pctEl = document.getElementById('cloud-progress-pct');
+      const lblEl = document.getElementById('cloud-progress-label');
+      wrap.classList.toggle('hidden', !show);
+      if (show) {
+        const clamped = Math.max(0, Math.min(100, Math.round(pct)));
+        bar.style.width = `${clamped}%`;
+        pctEl.textContent = `${clamped}%`;
+        if (label) lblEl.textContent = label;
+      }
+    }
+
+    function setSyncButtonsDisabled(disabled) {
+      const pBtn = document.getElementById('btn-cloud-push');
+      const gBtn = document.getElementById('btn-cloud-pull');
+      [pBtn, gBtn].forEach(b => {
+        b.disabled = disabled;
+        b.classList.toggle('opacity-60', disabled);
+        b.classList.toggle('cursor-not-allowed', disabled);
+      });
+    }
+
+    function fmtBytes(bytes) {
+      if (bytes < 1024) return `${bytes} B`;
+      if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+      return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
+    }
+
+    function xhrJsonUpload(method, url, headers, bodyStr, onProgress) {
+      return new Promise((resolve, reject) => {
+        const xhr = new XMLHttpRequest();
+        xhr.open(method, url, true);
+        Object.entries(headers).forEach(([k, v]) => xhr.setRequestHeader(k, v));
+        xhr.upload.onprogress = (ev) => {
+          if (ev.lengthComputable && onProgress) {
+            onProgress(ev.loaded, ev.total);
+          }
+        };
+        xhr.onload = () => {
+          let parsed = {};
+          try { parsed = JSON.parse(xhr.responseText || '{}'); } catch (e) {}
+          if (xhr.status >= 200 && xhr.status < 300) {
+            resolve(parsed);
+          } else {
+            reject(new Error(parsed.message || `HTTP ${xhr.status}`));
+          }
+        };
+        xhr.onerror = () => reject(new Error('网络连接中断，请检查网络后重试'));
+        xhr.send(bodyStr);
+      });
     }
 
     async function cloudPush() {
@@ -1554,18 +1894,19 @@
         showCloudFeedback('请先填写 GitHub Personal Access Token（需具备 gist 权限）。', false);
         return;
       }
-      const imgChunks = includeImages ? buildImageChunks() : [];
-      showCloudFeedback(includeImages && state.images.size > 0
-        ? `正在推送 ${state.cars.length} 条数据与 ${state.images.size} 张图片（共 ${imgChunks.length} 个分片）至云端，请稍候...`
-        : `正在推送 ${state.cars.length} 条数据至云端...`, true);
+      setSyncButtonsDisabled(true);
+      document.getElementById('cloud-sync-feedback').classList.add('hidden');
+      setCloudProgress(true, 5, '正在打包车模数据与图片分片...');
+
       try {
+        const imgChunks = includeImages ? buildImageChunks() : [];
         const files = {
           'tomica_vault_data.json': {
             content: JSON.stringify({
               updatedAt: new Date().toISOString(),
               cars: state.cars,
               imageChunks: includeImages ? imgChunks.length : undefined,
-              imageCount: includeImages ? state.images.size : undefined
+              imageCount: includeImages ? countTotalPhotos() : undefined
             }, null, 2)
           }
         };
@@ -1573,8 +1914,8 @@
           imgChunks.forEach((chunkObj, idx) => {
             files[`tomica_images_${idx}.json`] = { content: JSON.stringify(chunkObj) };
           });
-          // Clean up potential stale trailing chunks when updating an existing Gist
           if (gistId) {
+            setCloudProgress(true, 10, '正在检查云端历史分片...');
             try {
               const checkRes = await fetch(`https://api.github.com/gists/${encodeURIComponent(gistId)}`, {
                 headers: { 'Authorization': `Bearer ${token}`, 'Accept': 'application/vnd.github+json' }
@@ -1592,37 +1933,41 @@
           }
         }
 
-        const payload = {
+        const payloadStr = JSON.stringify({
           description: '车模收藏库 Tomica Vault 云端数据（含图片分片）',
           public: false,
           files
-        };
+        });
+        const totalSizeText = fmtBytes(new Blob([payloadStr]).size);
+        setCloudProgress(true, 12, `开始上传至 GitHub 云端（总大小 ${totalSizeText}）...`);
+
         const url = gistId ? `https://api.github.com/gists/${encodeURIComponent(gistId)}` : 'https://api.github.com/gists';
         const method = gistId ? 'PATCH' : 'POST';
-        const res = await fetch(url, {
-          method,
-          headers: {
-            'Authorization': `Bearer ${token}`,
-            'Accept': 'application/vnd.github+json',
-            'Content-Type': 'application/json'
-          },
-          body: JSON.stringify(payload)
+        const data = await xhrJsonUpload(method, url, {
+          'Authorization': `Bearer ${token}`,
+          'Accept': 'application/vnd.github+json',
+          'Content-Type': 'application/json'
+        }, payloadStr, (loaded, total) => {
+          const uploadPct = 12 + (loaded / total) * 82;
+          setCloudProgress(true, uploadPct, loaded >= total
+            ? '上传完成，等待 GitHub 云端写入确认...'
+            : `正在上传：${fmtBytes(loaded)} / ${fmtBytes(total)}`);
         });
-        if (!res.ok) {
-          const err = await res.json().catch(() => ({}));
-          throw new Error(err.message || `HTTP ${res.status}`);
-        }
-        const data = await res.json();
+
+        setCloudProgress(true, 100, '云端同步完成！');
         if (data.id && !gistId) {
           document.getElementById('sync-gist-id').value = data.id;
           saveSyncConfig();
         }
         document.getElementById('sync-status-dot').innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-sky-500"></span>云端已同步`;
-        const imgNote = includeImages ? `及 ${state.images.size} 张图片` : '（仅文字数据）';
-        showCloudFeedback(`云端推送成功！已保存 ${state.cars.length} 条记录${imgNote}。Gist ID: ${data.id}`, true);
+        const imgNote = includeImages ? `及 ${countTotalPhotos()} 张图片` : '（仅文字数据）';
+        showCloudFeedback(`云端推送成功！已保存 ${state.cars.length} 条记录${imgNote}（数据包 ${totalSizeText}）。Gist ID: ${data.id}`, true);
         showToast('数据与图片已同步到云端', 'success');
       } catch (e) {
+        setCloudProgress(false);
         showCloudFeedback(`推送失败：${e.message}。请检查 Token 权限或网络连接。`, false);
+      } finally {
+        setSyncButtonsDisabled(false);
       }
     }
 
@@ -1643,7 +1988,10 @@
         showCloudFeedback('请先填写要拉取的 Gist ID。', false);
         return;
       }
-      showCloudFeedback('正在从云端拉取数据与图片...', true);
+      setSyncButtonsDisabled(true);
+      document.getElementById('cloud-sync-feedback').classList.add('hidden');
+      setCloudProgress(true, 10, '正在连接 GitHub 云端获取数据...');
+
       try {
         const headers = { 'Accept': 'application/vnd.github+json' };
         if (token) headers['Authorization'] = `Bearer ${token}`;
@@ -1652,6 +2000,7 @@
           const err = await res.json().catch(() => ({}));
           throw new Error(err.message || `HTTP ${res.status}`);
         }
+        setCloudProgress(true, 40, '已下载云端数据，正在解析藏品记录...');
         const data = await res.json();
         const fileObj = data.files && (data.files['tomica_vault_data.json'] || Object.values(data.files)[0]);
         const rawText = await readGistFileContent(fileObj);
@@ -1667,26 +2016,36 @@
           const chunkNames = Object.keys(data.files).filter(n => /^tomica_images_\d+\.json$/.test(n)).sort((a, b) => {
             return parseInt(a.match(/\d+/)[0], 10) - parseInt(b.match(/\d+/)[0], 10);
           });
-          for (const cname of chunkNames) {
+          for (let i = 0; i < chunkNames.length; i++) {
+            const cname = chunkNames[i];
+            const pct = 45 + ((i + 1) / Math.max(1, chunkNames.length)) * 50;
+            setCloudProgress(true, pct, `正在恢复云端图片分片 (${i + 1}/${chunkNames.length})...`);
             const cText = await readGistFileContent(data.files[cname]);
             if (!cText) continue;
             try {
               const chunkMap = JSON.parse(cText);
-              Object.entries(chunkMap).forEach(([carId, dataUrl]) => {
-                saveImageToDB(carId, dataUrl);
-                pulledImgCount++;
+              Object.entries(chunkMap).forEach(([carId, val]) => {
+                const arr = normalizeImgArray(val);
+                if (arr.length) {
+                  saveCarImagesToDB(carId, arr);
+                  pulledImgCount += arr.length;
+                }
               });
             } catch (e) {}
           }
         }
 
+        setCloudProgress(true, 100, '云端拉取完成！');
         renderAll();
         document.getElementById('sync-status-dot').innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-sky-500"></span>云端已同步`;
         const imgMsg = pulledImgCount > 0 ? `、${pulledImgCount} 张图片` : '';
         showCloudFeedback(`拉取成功！已同步 ${state.cars.length} 条记录${imgMsg}（更新时间：${parsed.updatedAt ? new Date(parsed.updatedAt).toLocaleString('zh-CN') : '刚刚'}）。`, true);
         showToast(`已从云端同步 ${state.cars.length} 条记录${imgMsg}`, 'success');
       } catch (e) {
+        setCloudProgress(false);
         showCloudFeedback(`拉取失败：${e.message}`, false);
+      } finally {
+        setSyncButtonsDisabled(false);
       }
     }
 
@@ -1740,6 +2099,87 @@
       if (state.view === 'stats') renderStats();
     }
 
+    function loadWallpaperConfig() {
+      const raw = safeGetLS(STORAGE_KEY_WALL);
+      if (!raw) return;
+      try {
+        const cfg = JSON.parse(raw);
+        state.wallpaper.type = cfg.type || 'default';
+        state.wallpaper.dim = typeof cfg.dim === 'number' ? cfg.dim : 45;
+        state.wallpaper.blur = typeof cfg.blur === 'number' ? cfg.blur : 0;
+      } catch (e) {}
+    }
+
+    function saveWallpaperConfig() {
+      safeSetLS(STORAGE_KEY_WALL, JSON.stringify({
+        type: state.wallpaper.type,
+        dim: state.wallpaper.dim,
+        blur: state.wallpaper.blur
+      }));
+    }
+
+    function applyWallpaper() {
+      const container = document.getElementById('bg-wall-container');
+      const visual = document.getElementById('bg-wall-visual');
+      const overlay = document.getElementById('bg-wall-overlay');
+      const w = state.wallpaper;
+
+      visual.className = 'w-full h-full bg-cover bg-center transition-all duration-300 scale-105';
+      visual.style.backgroundImage = '';
+      visual.style.filter = w.blur > 0 ? `blur(${w.blur}px)` : '';
+      overlay.style.opacity = String((w.dim || 0) / 100);
+
+      if (w.type === 'custom' && w.customDataUrl) {
+        container.classList.remove('hidden');
+        document.body.classList.add('has-wallpaper');
+        visual.style.backgroundImage = `url("${w.customDataUrl}")`;
+      } else if (w.type && w.type !== 'default') {
+        const preset = WALL_PRESETS.find(p => p.id === w.type);
+        if (preset) {
+          container.classList.remove('hidden');
+          document.body.classList.add('has-wallpaper');
+          visual.classList.add(preset.cls);
+        } else {
+          container.classList.add('hidden');
+          document.body.classList.remove('has-wallpaper');
+        }
+      } else {
+        container.classList.add('hidden');
+        document.body.classList.remove('has-wallpaper');
+      }
+    }
+
+    function renderWallpaperModal() {
+      const grid = document.getElementById('wall-presets-grid');
+      grid.innerHTML = WALL_PRESETS.map(p => {
+        const active = state.wallpaper.type === p.id;
+        return `
+          <button type="button" data-wall-preset="${p.id}" class="wall-preset-btn group rounded-xl overflow-hidden border-2 text-left transition ${active ? 'border-rose-500 ring-2 ring-rose-500/30' : 'border-slate-200 dark:border-tomica-border hover:border-rose-400'}">
+            <div class="h-14 w-full" style="${p.previewStyle}"></div>
+            <div class="px-2 py-1.5 text-[11px] font-medium bg-white dark:bg-tomica-card flex items-center justify-between">
+              <span class="truncate">${p.name}</span>
+              ${active ? '<span class="w-2 h-2 rounded-full bg-rose-500 shrink-0"></span>' : ''}
+            </div>
+          </button>
+        `;
+      }).join('');
+
+      document.getElementById('input-wall-dim').value = state.wallpaper.dim;
+      document.getElementById('wall-dim-val').textContent = `${state.wallpaper.dim}%`;
+      document.getElementById('input-wall-blur').value = state.wallpaper.blur;
+      document.getElementById('wall-blur-val').textContent = `${state.wallpaper.blur}px`;
+    }
+
+    function openWallpaperModal() {
+      renderWallpaperModal();
+      document.getElementById('wall-modal').classList.remove('hidden');
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function closeWallpaperModal() {
+      document.getElementById('wall-modal').classList.add('hidden');
+    }
+
     // ==================== EVENT BINDINGS ====================
     function bindEvents() {
       // Navigation
@@ -1755,6 +2195,57 @@
       const toggleTheme = () => applyTheme(state.theme === 'dark' ? 'light' : 'dark');
       document.getElementById('btn-theme-desktop').addEventListener('click', toggleTheme);
       document.getElementById('btn-theme-mobile').addEventListener('click', toggleTheme);
+
+      // Wallpaper modal & controls
+      document.getElementById('btn-wall-desktop').addEventListener('click', openWallpaperModal);
+      document.getElementById('btn-wall-mobile').addEventListener('click', openWallpaperModal);
+      document.getElementById('btn-close-wall-modal').addEventListener('click', closeWallpaperModal);
+      document.getElementById('btn-done-wall').addEventListener('click', closeWallpaperModal);
+      document.getElementById('wall-modal').addEventListener('click', (e) => {
+        if (e.target.id === 'wall-modal') closeWallpaperModal();
+      });
+      document.getElementById('wall-presets-grid').addEventListener('click', (e) => {
+        const btn = e.target.closest('.wall-preset-btn');
+        if (!btn) return;
+        state.wallpaper.type = btn.dataset.wallPreset;
+        saveWallpaperConfig();
+        applyWallpaper();
+        renderWallpaperModal();
+      });
+      document.getElementById('input-custom-wall').addEventListener('change', async (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const dataUrl = await compressImageFile(file, 1600, 0.82);
+        saveWallpaperToDB(dataUrl);
+        state.wallpaper.type = 'custom';
+        saveWallpaperConfig();
+        applyWallpaper();
+        renderWallpaperModal();
+        showToast('已应用自定义背景墙', 'success');
+        e.target.value = '';
+      });
+      document.getElementById('input-wall-dim').addEventListener('input', (e) => {
+        state.wallpaper.dim = parseInt(e.target.value, 10) || 0;
+        document.getElementById('wall-dim-val').textContent = `${state.wallpaper.dim}%`;
+        saveWallpaperConfig();
+        applyWallpaper();
+      });
+      document.getElementById('input-wall-blur').addEventListener('input', (e) => {
+        state.wallpaper.blur = parseInt(e.target.value, 10) || 0;
+        document.getElementById('wall-blur-val').textContent = `${state.wallpaper.blur}px`;
+        saveWallpaperConfig();
+        applyWallpaper();
+      });
+      document.getElementById('btn-reset-wall').addEventListener('click', () => {
+        state.wallpaper.type = 'default';
+        state.wallpaper.dim = 45;
+        state.wallpaper.blur = 0;
+        saveWallpaperToDB(null);
+        saveWallpaperConfig();
+        applyWallpaper();
+        renderWallpaperModal();
+        showToast('已恢复默认背景', 'info');
+      });
 
       // Search & Filters
       const searchInput = document.getElementById('search-input');
@@ -1828,23 +2319,51 @@
       });
 
       document.getElementById('modal-photo-input').addEventListener('change', async (e) => {
-        const file = e.target.files && e.target.files[0];
-        if (!file) return;
-        const dataUrl = await compressImageFile(file);
-        state.pendingPhotoDataUrl = dataUrl;
-        state.photoRemoved = false;
-        document.getElementById('modal-photo-preview').innerHTML = `<img src="${dataUrl}" class="w-full h-full object-cover" />`;
-        document.getElementById('btn-remove-modal-photo').classList.remove('hidden');
-        const form = document.getElementById('car-form');
-        if (!form.elements.imageFile.value) form.elements.imageFile.value = file.name;
+        await addPhotosToModal(e.target.files);
         e.target.value = '';
       });
 
+      document.getElementById('modal-photo-thumbs').addEventListener('click', (e) => {
+        const btn = e.target.closest('.modal-thumb');
+        if (!btn) return;
+        state.modalPhotoIdx = parseInt(btn.dataset.thumbIdx, 10) || 0;
+        renderModalPhotoGallery();
+      });
+
+      document.getElementById('modal-photo-thumbs').addEventListener('change', async (e) => {
+        if (!e.target.classList.contains('modal-slot-upload')) return;
+        await addPhotosToModal(e.target.files);
+        e.target.value = '';
+      });
+
+      document.getElementById('btn-photo-prev').addEventListener('click', () => {
+        if (state.modalPhotos.length <= 1) return;
+        state.modalPhotoIdx = (state.modalPhotoIdx - 1 + state.modalPhotos.length) % state.modalPhotos.length;
+        renderModalPhotoGallery();
+      });
+
+      document.getElementById('btn-photo-next').addEventListener('click', () => {
+        if (state.modalPhotos.length <= 1) return;
+        state.modalPhotoIdx = (state.modalPhotoIdx + 1) % state.modalPhotos.length;
+        renderModalPhotoGallery();
+      });
+
+      document.getElementById('btn-set-cover-photo').addEventListener('click', () => {
+        if (state.modalPhotoIdx <= 0 || state.modalPhotoIdx >= state.modalPhotos.length) return;
+        const [picked] = state.modalPhotos.splice(state.modalPhotoIdx, 1);
+        state.modalPhotos.unshift(picked);
+        state.modalPhotoIdx = 0;
+        renderModalPhotoGallery();
+        showToast('已设为封面图', 'success');
+      });
+
       document.getElementById('btn-remove-modal-photo').addEventListener('click', () => {
-        state.pendingPhotoDataUrl = null;
-        state.photoRemoved = true;
-        document.getElementById('modal-photo-preview').innerHTML = `<div class="text-xs text-slate-400 text-center p-4">图片已移除</div>`;
-        document.getElementById('btn-remove-modal-photo').classList.add('hidden');
+        if (!state.modalPhotos.length) return;
+        state.modalPhotos.splice(state.modalPhotoIdx, 1);
+        if (state.modalPhotoIdx >= state.modalPhotos.length) {
+          state.modalPhotoIdx = Math.max(0, state.modalPhotos.length - 1);
+        }
+        renderModalPhotoGallery();
       });
 
       // Save form
@@ -1881,11 +2400,7 @@
           state.cars.unshift(obj);
         }
 
-        if (state.pendingPhotoDataUrl) {
-          saveImageToDB(obj.id, state.pendingPhotoDataUrl);
-        } else if (state.photoRemoved) {
-          deleteImageFromDB(obj.id);
-        }
+        saveCarImagesToDB(obj.id, state.modalPhotos);
 
         saveCars();
         closeCarModal();
@@ -1911,6 +2426,7 @@
       // Confirm modal
       document.getElementById('btn-confirm-cancel').addEventListener('click', () => {
         document.getElementById('confirm-modal').classList.add('hidden');
+          closeWallpaperModal();
         state.confirmCallback = null;
       });
       document.getElementById('btn-confirm-ok').addEventListener('click', () => {
@@ -2042,7 +2558,9 @@
       applyTheme(savedTheme);
       loadCars();
       loadSyncConfig();
+      loadWallpaperConfig();
       await loadAllImagesFromDB();
+      applyWallpaper();
       bindEvents();
       switchView('gallery');
       renderAll();
