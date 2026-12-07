@@ -1,0 +1,1965 @@
+<!DOCTYPE html>
+<html lang="zh-CN" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>车模收藏库 · Tomica Vault 跨端图鉴</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', '"PingFang SC"', '"Microsoft YaHei"', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            tomica: {
+              red: '#e11d48',
+              gold: '#f59e0b',
+              dark: '#0b0e14',
+              panel: '#131823',
+              card: '#1a2030',
+              border: '#262f42',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    * { -webkit-tap-highlight-color: transparent; }
+    body { font-family: Inter, "PingFang SC", "Microsoft YaHei", system-ui, sans-serif; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .card-hover { transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease, border-color 0.2s ease; }
+    .card-hover:hover { transform: translateY(-3px); }
+    .box-premium { background: linear-gradient(145deg, #171a22 0%, #0b0d12 100%); }
+    .box-standard { background: linear-gradient(145deg, #ffffff 0%, #f1f5f9 100%); }
+    .box-tpu { background: linear-gradient(145deg, #1e1b4b 0%, #0f172a 100%); }
+    .box-tlv { background: linear-gradient(145deg, #292524 0%, #1c1917 100%); }
+    .box-50th { background: linear-gradient(145deg, #451a03 0%, #1c1917 100%); }
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-in { animation: fadeSlideUp 0.22s ease-out both; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-tomica-dark dark:text-slate-100 min-h-screen overflow-x-hidden selection:bg-rose-500/30">
+
+  <!-- Desktop Left Sidebar + Main Shell -->
+  <div class="flex min-h-screen">
+    <!-- Desktop Sidebar -->
+    <aside class="hidden md:flex md:flex-col md:w-64 md:fixed md:inset-y-0 bg-white dark:bg-tomica-panel border-r border-slate-200 dark:border-tomica-border z-30">
+      <div class="p-5 flex items-center gap-3 border-b border-slate-200 dark:border-tomica-border">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-rose-600 to-rose-700 flex items-center justify-center shadow-lg shadow-rose-600/25 shrink-0">
+          <i data-lucide="car-front" class="w-5 h-5 text-white"></i>
+        </div>
+        <div class="min-w-0">
+          <h1 class="font-bold text-base tracking-tight truncate">车模收藏库</h1>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400 truncate">Tomica Vault · 跨端图鉴</p>
+        </div>
+      </div>
+
+      <nav class="flex-1 p-3 space-y-1.5 overflow-y-auto">
+        <button data-nav="gallery" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all">
+          <i data-lucide="layout-grid" class="w-4 h-4"></i>
+          <span>图鉴展柜</span>
+          <span id="sidebar-count" class="ml-auto text-xs px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-semibold">108</span>
+        </button>
+        <button data-nav="stats" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all">
+          <i data-lucide="bar-chart-3" class="w-4 h-4"></i>
+          <span>收藏统计</span>
+        </button>
+        <button data-nav="photos" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all">
+          <i data-lucide="images" class="w-4 h-4"></i>
+          <span>批量配图</span>
+          <span id="sidebar-photo-badge" class="ml-auto text-[11px] px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-600 dark:text-amber-400 font-semibold">0/108</span>
+        </button>
+        <button data-nav="sync" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all">
+          <i data-lucide="cloud" class="w-4 h-4"></i>
+          <span>云端同步与备份</span>
+        </button>
+      </nav>
+
+      <!-- Sidebar Summary Card -->
+      <div class="p-4 border-t border-slate-200 dark:border-tomica-border space-y-3">
+        <div class="p-3.5 rounded-xl bg-slate-100 dark:bg-tomica-card border border-slate-200 dark:border-tomica-border">
+          <div class="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 mb-1">
+            <span>累计投入</span>
+            <span id="sync-status-dot" class="inline-flex items-center gap-1 text-[11px] text-emerald-500">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>本地已存
+            </span>
+          </div>
+          <div id="sidebar-total-value" class="text-xl font-bold tracking-tight text-slate-900 dark:text-white">¥5,276.47</div>
+          <div id="sidebar-sub-meta" class="text-[11px] text-slate-500 dark:text-slate-400 mt-1">108 台藏品 · 均价 ¥48.86</div>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <button id="btn-add-desktop" class="flex-1 flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-sm font-semibold shadow-md shadow-rose-600/20 transition">
+            <i data-lucide="plus" class="w-4 h-4"></i>新增车模
+          </button>
+          <button id="btn-theme-desktop" title="切换深浅主题" class="p-2.5 rounded-xl bg-slate-100 dark:bg-tomica-card hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-tomica-border transition">
+            <i data-lucide="sun" class="w-4 h-4 hidden dark:block"></i>
+            <i data-lucide="moon" class="w-4 h-4 block dark:hidden"></i>
+          </button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content Column -->
+    <div class="flex-1 md:pl-64 flex flex-col min-h-screen w-full max-w-full">
+      <!-- Mobile Top Bar -->
+      <header class="md:hidden sticky top-0 z-30 bg-white/90 dark:bg-tomica-panel/90 backdrop-blur-md border-b border-slate-200 dark:border-tomica-border px-4 py-3 flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-rose-600 to-rose-700 flex items-center justify-center shrink-0">
+            <i data-lucide="car-front" class="w-4 h-4 text-white"></i>
+          </div>
+          <div class="min-w-0">
+            <h1 class="font-bold text-sm leading-tight truncate">车模收藏库</h1>
+            <p id="mobile-header-stats" class="text-[11px] text-slate-500 dark:text-slate-400 truncate">108 台 · ¥5,276.47</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button id="btn-theme-mobile" title="切换主题" class="p-2 rounded-lg bg-slate-100 dark:bg-tomica-card text-slate-600 dark:text-slate-300">
+            <i data-lucide="sun" class="w-4 h-4 hidden dark:block"></i>
+            <i data-lucide="moon" class="w-4 h-4 block dark:hidden"></i>
+          </button>
+          <button id="btn-add-mobile-top" class="flex items-center gap-1 px-3 py-1.5 rounded-lg bg-rose-600 text-white text-xs font-semibold">
+            <i data-lucide="plus" class="w-3.5 h-3.5"></i>新增
+          </button>
+        </div>
+      </header>
+
+      <!-- Main Viewport -->
+      <main class="flex-1 p-4 md:p-6 pb-24 md:pb-8 max-w-[1600px] w-full mx-auto">
+
+        <!-- ==================== VIEW 1: GALLERY / TABLE ==================== -->
+        <section id="view-gallery" class="space-y-4">
+          <!-- Photo Import Banner (shown until user imports photos or dismisses) -->
+          <div id="photo-tip-banner" class="rounded-2xl p-3.5 md:p-4 bg-gradient-to-r from-rose-500/10 via-amber-500/10 to-indigo-500/10 border border-rose-500/20 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="flex items-start gap-3">
+              <div class="w-9 h-9 rounded-xl bg-rose-500/20 text-rose-500 flex items-center justify-center shrink-0 mt-0.5">
+                <i data-lucide="folder-sync" class="w-5 h-5"></i>
+              </div>
+              <div class="text-xs sm:text-sm">
+                <p class="font-semibold text-slate-900 dark:text-white">一键自动匹配您的「多美卡图鉴」本地图片库</p>
+                <p class="text-slate-600 dark:text-slate-400 mt-0.5">108 条表格数据已全部导入！点击右侧按钮选择本地图片文件夹，程序将自动按文件名匹配并持久化保存图片。</p>
+              </div>
+            </div>
+            <div class="flex items-center gap-2 shrink-0 self-end sm:self-center">
+              <button id="btn-banner-goto-photos" class="px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-semibold whitespace-nowrap transition">
+                前往批量配图
+              </button>
+              <button id="btn-dismiss-banner" title="隐藏提示" class="p-2 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200">
+                <i data-lucide="x" class="w-4 h-4"></i>
+              </button>
+            </div>
+          </div>
+
+          <!-- Search & Control Bar -->
+          <div class="bg-white dark:bg-tomica-panel rounded-2xl p-3.5 md:p-4 border border-slate-200 dark:border-tomica-border shadow-sm space-y-3">
+            <div class="flex flex-col gap-2.5">
+              <!-- Search Input -->
+              <div class="relative w-full">
+                <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                <input id="search-input" type="text" placeholder="搜索车模名称、车厂、车型(AE86/R34/F40)、番号、备注... (按 / 聚焦)" class="w-full pl-10 pr-9 py-2.5 rounded-xl bg-slate-100 dark:bg-tomica-card border border-transparent focus:border-rose-500 focus:bg-white dark:focus:bg-tomica-dark outline-none text-sm transition" />
+                <button id="btn-clear-search" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 p-1 rounded-md text-slate-400 hover:text-slate-600 dark:hover:text-slate-200">
+                  <i data-lucide="x" class="w-3.5 h-3.5"></i>
+                </button>
+              </div>
+
+              <!-- Dropdown Filters & Layout Switch -->
+              <div class="flex flex-wrap items-center gap-2">
+                <select id="filter-series" class="px-3 py-2.5 rounded-xl bg-slate-100 dark:bg-tomica-card text-xs sm:text-sm border border-transparent focus:border-rose-500 outline-none cursor-pointer">
+                  <option value="">全部系列</option>
+                </select>
+                <select id="filter-style" class="px-3 py-2.5 rounded-xl bg-slate-100 dark:bg-tomica-card text-xs sm:text-sm border border-transparent focus:border-rose-500 outline-none cursor-pointer">
+                  <option value="">全部样式</option>
+                </select>
+                <select id="filter-version" class="px-3 py-2.5 rounded-xl bg-slate-100 dark:bg-tomica-card text-xs sm:text-sm border border-transparent focus:border-rose-500 outline-none cursor-pointer">
+                  <option value="">全部版本</option>
+                </select>
+                <select id="filter-photo" class="px-3 py-2.5 rounded-xl bg-slate-100 dark:bg-tomica-card text-xs sm:text-sm border border-transparent focus:border-rose-500 outline-none cursor-pointer">
+                  <option value="">图片: 全部</option>
+                  <option value="has">仅看已配图</option>
+                  <option value="missing">仅看待配图</option>
+                </select>
+                <select id="sort-by" class="px-3 py-2.5 rounded-xl bg-slate-100 dark:bg-tomica-card text-xs sm:text-sm border border-transparent focus:border-rose-500 outline-none cursor-pointer">
+                  <option value="default">排序: 默认顺序</option>
+                  <option value="buyDate_desc">购买日期 (新→旧)</option>
+                  <option value="buyDate_asc">购买日期 (旧→新)</option>
+                  <option value="price_desc">金额 (高→低)</option>
+                  <option value="price_asc">金额 (低→高)</option>
+                  <option value="year_desc">模型年款 (新→旧)</option>
+                  <option value="number_asc">番号 (升序)</option>
+                </select>
+
+                <!-- Grid / Table Toggle -->
+                <div class="flex items-center p-1 rounded-xl bg-slate-100 dark:bg-tomica-card border border-slate-200 dark:border-tomica-border ml-auto lg:ml-0">
+                  <button id="btn-layout-grid" title="展柜卡片视图" class="px-2.5 py-1.5 rounded-lg text-xs font-medium flex items-center gap-1 transition">
+                    <i data-lucide="layout-grid" class="w-3.5 h-3.5"></i><span class="hidden sm:inline">展柜</span>
+                  </button>
+                  <button id="btn-layout-table" title="电子表格视图" class="px-2.5 py-1.5 rounded-lg text-xs font-medium flex items-center gap-1 transition">
+                    <i data-lucide="table-2" class="w-3.5 h-3.5"></i><span class="hidden sm:inline">表格</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Horizontal Brand Chips -->
+            <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pt-0.5 pb-1" id="brand-chips-container"></div>
+
+            <!-- Active Results Meta -->
+            <div class="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 pt-1 border-t border-slate-100 dark:border-tomica-border/60">
+              <div id="filter-summary">显示全部 108 台车模 · 合计 ¥5,276.47</div>
+              <button id="btn-reset-filters" class="hidden text-rose-500 hover:text-rose-400 font-medium items-center gap-1">
+                <i data-lucide="rotate-ccw" class="w-3 h-3"></i>重置筛选
+              </button>
+            </div>
+          </div>
+
+          <!-- Cards Grid Container -->
+          <div id="cars-grid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-3 md:gap-4"></div>
+
+          <!-- Table View Container -->
+          <div id="cars-table-wrap" class="hidden bg-white dark:bg-tomica-panel rounded-2xl border border-slate-200 dark:border-tomica-border overflow-hidden shadow-sm">
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse text-xs sm:text-sm">
+                <thead>
+                  <tr class="bg-slate-50 dark:bg-tomica-card/80 border-b border-slate-200 dark:border-tomica-border text-slate-500 dark:text-slate-400 font-medium">
+                    <th class="py-3 px-3 w-16">图鉴</th>
+                    <th class="py-3 px-3 min-w-[200px]">车模名称</th>
+                    <th class="py-3 px-3 whitespace-nowrap">车厂 / 车型</th>
+                    <th class="py-3 px-3 whitespace-nowrap">系列 / 样式</th>
+                    <th class="py-3 px-3 whitespace-nowrap">番号</th>
+                    <th class="py-3 px-3 whitespace-nowrap">颜色 / 比例</th>
+                    <th class="py-3 px-3 whitespace-nowrap">版本</th>
+                    <th class="py-3 px-3 whitespace-nowrap">购买日期</th>
+                    <th class="py-3 px-3 whitespace-nowrap text-right">金额</th>
+                    <th class="py-3 px-3 whitespace-nowrap text-center">操作</th>
+                  </tr>
+                </thead>
+                <tbody id="cars-table-body" class="divide-y divide-slate-100 dark:divide-tomica-border/60"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Empty Search State -->
+          <div id="empty-state" class="hidden py-16 text-center bg-white dark:bg-tomica-panel rounded-2xl border border-slate-200 dark:border-tomica-border">
+            <div class="w-12 h-12 rounded-2xl bg-slate-100 dark:bg-tomica-card flex items-center justify-center mx-auto mb-3 text-slate-400">
+              <i data-lucide="search-x" class="w-6 h-6"></i>
+            </div>
+            <p class="font-semibold text-slate-700 dark:text-slate-200">没有找到符合条件的车模</p>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">尝试更换关键词或清除筛选条件</p>
+            <button id="btn-empty-reset" class="mt-4 px-4 py-2 rounded-xl bg-rose-600 text-white text-xs font-semibold">显示全部藏品</button>
+          </div>
+        </section>
+
+        <!-- ==================== VIEW 2: ANALYTICS DASHBOARD ==================== -->
+        <section id="view-stats" class="hidden space-y-5 animate-in">
+          <div>
+            <h2 class="text-xl font-bold tracking-tight">收藏数据看板</h2>
+            <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-0.5">实时同步您的车模数量、花费结构、品牌偏好与年度入坑趋势</p>
+          </div>
+
+          <!-- KPI Cards -->
+          <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 md:gap-4">
+            <div class="bg-white dark:bg-tomica-panel p-4 rounded-2xl border border-slate-200 dark:border-tomica-border">
+              <div class="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
+                <span>总收藏数</span>
+                <i data-lucide="car" class="w-4 h-4 text-rose-500"></i>
+              </div>
+              <div id="kpi-total-count" class="text-2xl font-bold mt-2">108</div>
+              <div id="kpi-brand-count" class="text-[11px] text-slate-500 dark:text-slate-400 mt-1">覆盖 15 个车厂</div>
+            </div>
+            <div class="bg-white dark:bg-tomica-panel p-4 rounded-2xl border border-slate-200 dark:border-tomica-border">
+              <div class="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
+                <span>累计投入金额</span>
+                <i data-lucide="wallet" class="w-4 h-4 text-amber-500"></i>
+              </div>
+              <div id="kpi-total-spend" class="text-2xl font-bold mt-2">¥5,276.47</div>
+              <div id="kpi-avg-price" class="text-[11px] text-slate-500 dark:text-slate-400 mt-1">单台均价 ¥48.86</div>
+            </div>
+            <div class="bg-white dark:bg-tomica-panel p-4 rounded-2xl border border-slate-200 dark:border-tomica-border">
+              <div class="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
+                <span>初回 / 特别 / 周年</span>
+                <i data-lucide="sparkles" class="w-4 h-4 text-indigo-500"></i>
+              </div>
+              <div id="kpi-special-count" class="text-2xl font-bold mt-2">29</div>
+              <div id="kpi-special-ratio" class="text-[11px] text-slate-500 dark:text-slate-400 mt-1">占总藏品 26.9%</div>
+            </div>
+            <div class="bg-white dark:bg-tomica-panel p-4 rounded-2xl border border-slate-200 dark:border-tomica-border">
+              <div class="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
+                <span>图鉴配图进度</span>
+                <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-500"></i>
+              </div>
+              <div id="kpi-photo-progress" class="text-2xl font-bold mt-2">0 / 108</div>
+              <div class="w-full h-1.5 bg-slate-200 dark:bg-slate-800 rounded-full mt-2 overflow-hidden">
+                <div id="kpi-photo-bar" class="h-full bg-emerald-500 rounded-full transition-all" style="width: 0%"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Charts Grid -->
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+            <div class="lg:col-span-2 bg-white dark:bg-tomica-panel p-4 md:p-5 rounded-2xl border border-slate-200 dark:border-tomica-border">
+              <h3 class="font-semibold text-sm mb-3">各车厂收藏数量分布</h3>
+              <div class="relative h-72">
+                <canvas id="chart-brands"></canvas>
+              </div>
+            </div>
+            <div class="bg-white dark:bg-tomica-panel p-4 md:p-5 rounded-2xl border border-slate-200 dark:border-tomica-border">
+              <h3 class="font-semibold text-sm mb-3">模型系列占比</h3>
+              <div class="relative h-72">
+                <canvas id="chart-series"></canvas>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+            <div class="lg:col-span-2 bg-white dark:bg-tomica-panel p-4 md:p-5 rounded-2xl border border-slate-200 dark:border-tomica-border">
+              <h3 class="font-semibold text-sm mb-3">年度购入数量与投入趋势</h3>
+              <div class="relative h-72">
+                <canvas id="chart-yearly"></canvas>
+              </div>
+            </div>
+            <div class="bg-white dark:bg-tomica-panel p-4 md:p-5 rounded-2xl border border-slate-200 dark:border-tomica-border flex flex-col">
+              <h3 class="font-semibold text-sm mb-3">高价值藏品 Top 10</h3>
+              <div id="top-value-list" class="space-y-2 overflow-y-auto max-h-72 pr-1"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== VIEW 3: BATCH PHOTO MATCHER ==================== -->
+        <section id="view-photos" class="hidden space-y-5 animate-in">
+          <div>
+            <h2 class="text-xl font-bold tracking-tight">智能批量配图中心</h2>
+            <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-0.5">一键导入您的「多美卡图鉴」本地文件夹，自动按表格中的图片文件名匹配并压缩存入本地浏览器数据库</p>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            <!-- Windows Folder Upload -->
+            <div class="bg-white dark:bg-tomica-panel p-5 rounded-2xl border-2 border-dashed border-rose-500/40 hover:border-rose-500 transition flex flex-col justify-between gap-4">
+              <div class="space-y-2">
+                <div class="w-11 h-11 rounded-xl bg-rose-500/15 text-rose-500 flex items-center justify-center">
+                  <i data-lucide="folder-up" class="w-6 h-6"></i>
+                </div>
+                <h3 class="font-bold text-base">Windows 端：选择整个图片文件夹</h3>
+                <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
+                  直接选中电脑上的 <span class="font-semibold text-slate-700 dark:text-slate-200">多美卡图鉴</span> 文件夹，程序会自动忽略全半角括号（如 <code class="px-1 py-0.5 rounded bg-slate-100 dark:bg-slate-800">（）</code> 与 <code class="px-1 py-0.5 rounded bg-slate-100 dark:bg-slate-800">()</code>）、多余空格及扩展名差异，瞬间完成 100+ 张图片自动归位。
+                </p>
+              </div>
+              <label class="cursor-pointer inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-sm font-semibold shadow-md shadow-rose-600/20 transition">
+                <i data-lucide="folder-open" class="w-4 h-4"></i>
+                <span>选择本地文件夹自动匹配</span>
+                <input id="input-folder-match" type="file" webkitdirectory directory multiple accept="image/*" class="hidden" />
+              </label>
+            </div>
+
+            <!-- Mobile / Multi-File Upload -->
+            <div class="bg-white dark:bg-tomica-panel p-5 rounded-2xl border-2 border-dashed border-indigo-500/40 hover:border-indigo-500 transition flex flex-col justify-between gap-4">
+              <div class="space-y-2">
+                <div class="w-11 h-11 rounded-xl bg-indigo-500/15 text-indigo-500 flex items-center justify-center">
+                  <i data-lucide="images" class="w-6 h-6"></i>
+                </div>
+                <h3 class="font-bold text-base">手机端 / 补充配图：批量多选图片</h3>
+                <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
+                  在手机或电脑上一次勾选多张图片导入。若个别文件（如 <code class="px-1 py-0.5 rounded bg-slate-100 dark:bg-slate-800">grok_xxx.jpg</code>）改过名导致未自动命中，可在下方列表中一键手动指定对应车模。
+                </p>
+              </div>
+              <label class="cursor-pointer inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-semibold shadow-md shadow-indigo-600/20 transition">
+                <i data-lucide="upload" class="w-4 h-4"></i>
+                <span>批量选择多张图片</span>
+                <input id="input-files-match" type="file" multiple accept="image/*" class="hidden" />
+              </label>
+            </div>
+          </div>
+
+          <!-- Progress & Stats Bar -->
+          <div class="bg-white dark:bg-tomica-panel p-4 md:p-5 rounded-2xl border border-slate-200 dark:border-tomica-border space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h3 class="font-semibold text-sm">当前配图完成度</h3>
+                <p id="photo-center-summary" class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">已配图 0 台，待配图 108 台</p>
+              </div>
+              <button id="btn-clear-all-photos" class="px-3 py-1.5 rounded-lg text-xs font-medium text-rose-500 hover:bg-rose-500/10 border border-rose-500/20 transition">
+                清空已缓存图片
+              </button>
+            </div>
+            <div class="w-full h-2.5 bg-slate-200 dark:bg-slate-800 rounded-full overflow-hidden">
+              <div id="photo-center-bar" class="h-full bg-gradient-to-r from-rose-500 to-amber-500 rounded-full transition-all duration-300" style="width: 0%"></div>
+            </div>
+            <div id="batch-match-log" class="hidden text-xs p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-700 dark:text-emerald-300"></div>
+          </div>
+
+          <!-- Unmatched Uploaded Files Manual Binding -->
+          <div id="unmatched-files-section" class="hidden bg-white dark:bg-tomica-panel p-4 md:p-5 rounded-2xl border border-slate-200 dark:border-tomica-border space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="font-semibold text-sm">未自动命中的图片（可手动绑定车模）</h3>
+              <button id="btn-clear-unmatched" class="text-xs text-slate-400 hover:text-slate-600 dark:hover:text-slate-200">清除列表</button>
+            </div>
+            <div id="unmatched-files-list" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+          </div>
+
+          <!-- Missing Photos Checklist -->
+          <div class="bg-white dark:bg-tomica-panel p-4 md:p-5 rounded-2xl border border-slate-200 dark:border-tomica-border space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="font-semibold text-sm">待配图清单（点击右侧可单张补图）</h3>
+              <span id="missing-list-count" class="text-xs text-slate-500 dark:text-slate-400">108 台</span>
+            </div>
+            <div id="missing-photos-list" class="divide-y divide-slate-100 dark:divide-tomica-border/60 max-h-96 overflow-y-auto"></div>
+          </div>
+        </section>
+
+        <!-- ==================== VIEW 4: CLOUD SYNC & BACKUP ==================== -->
+        <section id="view-sync" class="hidden space-y-5 animate-in">
+          <div>
+            <h2 class="text-xl font-bold tracking-tight">云端同步与跨端数据管理</h2>
+            <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-0.5">支持 GitHub Gist 实时云端同步（Windows 与手机端互通编辑），以及 JSON/Excel(CSV) 备份导入导出</p>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            <!-- GitHub Gist Real Cloud Sync -->
+            <div class="bg-white dark:bg-tomica-panel p-5 rounded-2xl border border-slate-200 dark:border-tomica-border space-y-4">
+              <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-sky-500/15 text-sky-500 flex items-center justify-center shrink-0">
+                  <i data-lucide="cloud-cog" class="w-5 h-5"></i>
+                </div>
+                <div>
+                  <h3 class="font-bold text-base">GitHub Gist 私有云端同步</h3>
+                  <p class="text-xs text-slate-500 dark:text-slate-400">免费、加密、跨 Windows 与手机实时读写同一份收藏库</p>
+                </div>
+              </div>
+
+              <div class="space-y-3">
+                <div>
+                  <label class="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">GitHub Personal Access Token（需勾选 <code class="px-1 rounded bg-slate-100 dark:bg-slate-800">gist</code> 权限）</label>
+                  <input id="sync-gh-token" type="password" placeholder="ghp_xxxxxxxxxxxxxxxxxxxx" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-tomica-card border border-slate-200 dark:border-tomica-border text-sm outline-none focus:border-sky-500" />
+                </div>
+                <div>
+                  <label class="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">Gist ID（首次推送留空将自动创建私有 Gist，之后在另一端填入此 ID）</label>
+                  <div class="flex gap-2">
+                    <input id="sync-gist-id" type="text" placeholder="留空自动新建，或粘贴已有 Gist ID" class="flex-1 px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-tomica-card border border-slate-200 dark:border-tomica-border text-sm outline-none focus:border-sky-500" />
+                    <button id="btn-copy-gist-id" title="复制 Gist ID" class="px-3 rounded-xl bg-slate-100 dark:bg-tomica-card hover:bg-slate-200 dark:hover:bg-slate-700 border border-slate-200 dark:border-tomica-border text-slate-600 dark:text-slate-300 transition">
+                      <i data-lucide="copy" class="w-4 h-4"></i>
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="flex flex-wrap gap-2 pt-1">
+                <button id="btn-cloud-push" class="flex-1 min-w-[130px] flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs sm:text-sm font-semibold transition">
+                  <i data-lucide="cloud-upload" class="w-4 h-4"></i>推送至云端
+                </button>
+                <button id="btn-cloud-pull" class="flex-1 min-w-[130px] flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-semibold transition">
+                  <i data-lucide="cloud-download" class="w-4 h-4"></i>从云端拉取
+                </button>
+              </div>
+              <div id="cloud-sync-feedback" class="hidden text-xs p-3 rounded-xl"></div>
+              <p class="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed">
+                提示：为保证跨端极速同步，云端 Gist 默认同步所有 108+ 条文字/价格/分类/备注数据；高清图片保存在各设备本地 IndexedDB 中，如需连同图片一起迁移设备，请使用右侧「完整 JSON 备份」。
+              </p>
+            </div>
+
+            <!-- Local Export / Import & Multi-Device Guide -->
+            <div class="space-y-4">
+              <div class="bg-white dark:bg-tomica-panel p-5 rounded-2xl border border-slate-200 dark:border-tomica-border space-y-3.5">
+                <div class="flex items-center gap-3">
+                  <div class="w-10 h-10 rounded-xl bg-amber-500/15 text-amber-500 flex items-center justify-center shrink-0">
+                    <i data-lucide="database-backup" class="w-5 h-5"></i>
+                  </div>
+                  <div>
+                    <h3 class="font-bold text-base">离线备份与表格互导</h3>
+                    <p class="text-xs text-slate-500 dark:text-slate-400">随时导出给 Excel 使用，或通过 OneDrive / iCloud / 微信传输到手机</p>
+                  </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  <button id="btn-export-csv" class="flex items-center justify-center gap-2 px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-tomica-card hover:bg-slate-200 dark:hover:bg-slate-700 text-xs sm:text-sm font-medium border border-slate-200 dark:border-tomica-border transition">
+                    <i data-lucide="file-spreadsheet" class="w-4 h-4 text-emerald-500"></i>导出 Excel (.csv)
+                  </button>
+                  <button id="btn-export-json" class="flex items-center justify-center gap-2 px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-tomica-card hover:bg-slate-200 dark:hover:bg-slate-700 text-xs sm:text-sm font-medium border border-slate-200 dark:border-tomica-border transition">
+                    <i data-lucide="download" class="w-4 h-4 text-sky-500"></i>导出纯数据 (.json)
+                  </button>
+                  <button id="btn-export-full-json" class="flex items-center justify-center gap-2 px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-tomica-card hover:bg-slate-200 dark:hover:bg-slate-700 text-xs sm:text-sm font-medium border border-slate-200 dark:border-tomica-border transition">
+                    <i data-lucide="package" class="w-4 h-4 text-amber-500"></i>导出含图完整包
+                  </button>
+                  <label class="cursor-pointer flex items-center justify-center gap-2 px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-tomica-card hover:bg-slate-200 dark:hover:bg-slate-700 text-xs sm:text-sm font-medium border border-slate-200 dark:border-tomica-border transition">
+                    <i data-lucide="upload" class="w-4 h-4 text-indigo-500"></i>导入 JSON 备份
+                    <input id="input-import-json" type="file" accept=".json" class="hidden" />
+                  </label>
+                </div>
+
+                <div class="pt-2 border-t border-slate-100 dark:border-tomica-border flex items-center justify-between">
+                  <span class="text-xs text-slate-500 dark:text-slate-400">恢复到最初上传的 108 条 Excel 数据</span>
+                  <button id="btn-reset-initial" class="px-3 py-1.5 rounded-lg text-xs font-medium text-rose-500 hover:bg-rose-500/10 border border-rose-500/20 transition">
+                    重置数据
+                  </button>
+                </div>
+              </div>
+
+              <!-- Cross-Platform Install Tip -->
+              <div class="bg-white dark:bg-tomica-panel p-5 rounded-2xl border border-slate-200 dark:border-tomica-border space-y-2">
+                <h3 class="font-bold text-sm flex items-center gap-2">
+                  <i data-lucide="smartphone" class="w-4 h-4 text-rose-500"></i>如何像原生 App 一样在 Windows 和手机上使用
+                </h3>
+                <ul class="text-xs text-slate-600 dark:text-slate-400 space-y-1.5 list-disc pl-4 leading-relaxed">
+                  <li><strong class="text-slate-800 dark:text-slate-200">Windows 端</strong>：将此 HTML 文件下载到本地或托管到 GitHub Pages / Vercel 后，用 Edge/Chrome 打开 → 地址栏右侧点击「安装应用」即可生成桌面独立窗口图标。</li>
+                  <li><strong class="text-slate-800 dark:text-slate-200">手机端 (iOS/Android)</strong>：在浏览器打开托管链接 → 点击分享菜单中的「添加到主屏幕」，即可全屏启动并与 Windows 端共享同一份云端 Gist 数据。</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- Mobile Fixed Bottom Tab Bar -->
+  <nav class="md:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 dark:bg-tomica-panel/95 backdrop-blur-md border-t border-slate-200 dark:border-tomica-border px-2 py-1.5 flex items-center justify-around">
+    <button data-nav="gallery" class="mobile-nav-btn flex flex-col items-center gap-0.5 px-3 py-1 rounded-xl text-[11px] font-medium transition">
+      <i data-lucide="layout-grid" class="w-5 h-5"></i><span>展柜</span>
+    </button>
+    <button data-nav="stats" class="mobile-nav-btn flex flex-col items-center gap-0.5 px-3 py-1 rounded-xl text-[11px] font-medium transition">
+      <i data-lucide="bar-chart-3" class="w-5 h-5"></i><span>统计</span>
+    </button>
+    <button data-nav="photos" class="mobile-nav-btn flex flex-col items-center gap-0.5 px-3 py-1 rounded-xl text-[11px] font-medium transition relative">
+      <i data-lucide="images" class="w-5 h-5"></i><span>配图</span>
+    </button>
+    <button data-nav="sync" class="mobile-nav-btn flex flex-col items-center gap-0.5 px-3 py-1 rounded-xl text-[11px] font-medium transition">
+      <i data-lucide="cloud" class="w-5 h-5"></i><span>同步</span>
+    </button>
+  </nav>
+
+  <!-- ==================== CAR DETAIL & EDIT MODAL ==================== -->
+  <div id="car-modal" class="hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/65 backdrop-blur-sm p-0 sm:p-4">
+    <div class="bg-white dark:bg-tomica-panel w-full sm:max-w-2xl max-h-[92vh] rounded-t-3xl sm:rounded-2xl border border-slate-200 dark:border-tomica-border shadow-2xl flex flex-col overflow-hidden animate-in">
+      <!-- Modal Header -->
+      <div class="px-5 py-4 border-b border-slate-200 dark:border-tomica-border flex items-center justify-between gap-3 shrink-0">
+        <div class="min-w-0">
+          <h3 id="modal-title" class="font-bold text-base truncate">编辑车模</h3>
+          <p id="modal-subtitle" class="text-xs text-slate-500 dark:text-slate-400 truncate"></p>
+        </div>
+        <button id="btn-close-modal" class="p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500 transition">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <!-- Modal Body -->
+      <form id="car-form" class="flex-1 overflow-y-auto p-5 space-y-4">
+        <!-- Photo Preview & Upload Area -->
+        <div class="flex flex-col sm:flex-row items-center gap-4 p-3.5 rounded-2xl bg-slate-50 dark:bg-tomica-card border border-slate-200 dark:border-tomica-border">
+          <div id="modal-photo-preview" class="w-full sm:w-44 aspect-[4/3] rounded-xl overflow-hidden shrink-0 flex items-center justify-center bg-slate-200 dark:bg-slate-900"></div>
+          <div class="flex-1 w-full space-y-2">
+            <div class="text-xs font-semibold text-slate-700 dark:text-slate-200">车模实拍/封绘图</div>
+            <p class="text-[11px] text-slate-500 dark:text-slate-400">支持手机拍照或本地选图，自动压缩保存。</p>
+            <div class="flex flex-wrap gap-2 pt-1">
+              <label class="cursor-pointer inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-500 text-white text-xs font-semibold transition">
+                <i data-lucide="image-plus" class="w-3.5 h-3.5"></i>上传 / 更换图片
+                <input id="modal-photo-input" type="file" accept="image/*" class="hidden" />
+              </label>
+              <button type="button" id="btn-remove-modal-photo" class="hidden inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-xs font-medium hover:bg-slate-300 dark:hover:bg-slate-700 transition">
+                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>移除图片
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Form Fields Grid -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+          <div class="sm:col-span-2">
+            <label class="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">车模名称 *</label>
+            <input name="name" required type="text" placeholder="例如：F40 / Honda CIVIC TYPE R (EK9)" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-tomica-card border border-slate-200 dark:border-tomica-border text-sm outline-none focus:border-rose-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">车厂</label>
+            <input name="brand" list="dl-brands" type="text" placeholder="丰田 / 日产 / 法拉利" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-tomica-card border border-slate-200 dark:border-tomica-border text-sm outline-none focus:border-rose-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">车系</label>
+            <input name="carLine" type="text" placeholder="Corolla / SKYLINE / F40" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-tomica-card border border-slate-200 dark:border-tomica-border text-sm outline-none focus:border-rose-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">车型 / 底盘代号</label>
+            <input name="chassis" type="text" placeholder="AE86 / BNR32 / F120 AB" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-tomica-card border border-slate-200 dark:border-tomica-border text-sm outline-none focus:border-rose-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">颜色</label>
+            <input name="color" type="text" placeholder="红 / 白 / 蓝/金" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-tomica-card border border-slate-200 dark:border-tomica-border text-sm outline-none focus:border-rose-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">模型系列</label>
+            <select name="series" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-tomica-card border border-slate-200 dark:border-tomica-border text-sm outline-none focus:border-rose-500">
+              <option value="Premium（黑盒）">Premium（黑盒）</option>
+              <option value="Standard Series（红白盒）">Standard Series（红白盒）</option>
+              <option value="Tomica Premium Unlimited - TPU（多美卡旗舰版无限）">Tomica Premium Unlimited - TPU</option>
+              <option value="TLV">TLV</option>
+              <option value="50th Anniversary">50th Anniversary</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">样式</label>
+            <select name="style" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-tomica-card border border-slate-200 dark:border-tomica-border text-sm outline-none focus:border-rose-500">
+              <option value="普版">普版</option>
+              <option value="初回">初回</option>
+              <option value="特别版">特别版</option>
+              <option value="周年纪念">周年纪念</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">版本</label>
+            <select name="version" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-tomica-card border border-slate-200 dark:border-tomica-border text-sm outline-none focus:border-rose-500">
+              <option value="国行">国行</option>
+              <option value="日版">日版</option>
+              <option value="港行">港行</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">番号</label>
+            <input name="number" type="text" placeholder="例如：31 / 40 / SP" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-tomica-card border border-slate-200 dark:border-tomica-border text-sm outline-none focus:border-rose-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">比例尺</label>
+            <input name="scale" type="text" placeholder="1:60 / 1:62 / 1:64" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-tomica-card border border-slate-200 dark:border-tomica-border text-sm outline-none focus:border-rose-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">模型年款</label>
+            <input name="modelYear" type="number" placeholder="2024" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-tomica-card border border-slate-200 dark:border-tomica-border text-sm outline-none focus:border-rose-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">金额 (¥)</label>
+            <input name="price" type="number" step="0.01" placeholder="39.00" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-tomica-card border border-slate-200 dark:border-tomica-border text-sm outline-none focus:border-rose-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">数量</label>
+            <input name="quantity" type="number" min="1" value="1" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-tomica-card border border-slate-200 dark:border-tomica-border text-sm outline-none focus:border-rose-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">购买日期</label>
+            <input name="buyDate" type="date" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-tomica-card border border-slate-200 dark:border-tomica-border text-sm outline-none focus:border-rose-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">生产日期</label>
+            <input name="prodDate" type="date" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-tomica-card border border-slate-200 dark:border-tomica-border text-sm outline-none focus:border-rose-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">模型厂商</label>
+            <input name="manufacturer" type="text" value="多美卡（Tomica）" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-tomica-card border border-slate-200 dark:border-tomica-border text-sm outline-none focus:border-rose-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">关联图片文件名（用于自动匹配）</label>
+            <input name="imageFile" type="text" placeholder="例如：F40（红）.png" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-tomica-card border border-slate-200 dark:border-tomica-border text-sm outline-none focus:border-rose-500" />
+          </div>
+          <div class="sm:col-span-2">
+            <label class="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">备注</label>
+            <input name="notes" type="text" placeholder="例如：限定版 / 无限定款（金）" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-tomica-card border border-slate-200 dark:border-tomica-border text-sm outline-none focus:border-rose-500" />
+          </div>
+          <div class="sm:col-span-2">
+            <label class="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">简介</label>
+            <textarea name="intro" rows="2" placeholder="可选：记录车模背景故事、入手渠道或品相细节..." class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-tomica-card border border-slate-200 dark:border-tomica-border text-sm outline-none focus:border-rose-500 resize-none"></textarea>
+          </div>
+        </div>
+      </form>
+
+      <!-- Modal Footer -->
+      <div class="px-5 py-3.5 border-t border-slate-200 dark:border-tomica-border flex items-center justify-between gap-2 shrink-0 bg-slate-50/80 dark:bg-tomica-card/50">
+        <button type="button" id="btn-delete-car" class="hidden px-3.5 py-2 rounded-xl text-rose-500 hover:bg-rose-500/10 text-xs sm:text-sm font-medium transition">
+          删除此藏品
+        </button>
+        <div class="flex items-center gap-2 ml-auto">
+          <button type="button" id="btn-cancel-modal" class="px-4 py-2 rounded-xl bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-xs sm:text-sm font-medium hover:bg-slate-300 dark:hover:bg-slate-700 transition">
+            取消
+          </button>
+          <button type="submit" form="car-form" class="px-5 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs sm:text-sm font-semibold shadow-md shadow-rose-600/20 transition">
+            保存更改
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== IN-PAGE CONFIRM MODAL ==================== -->
+  <div id="confirm-modal" class="hidden fixed inset-0 z-[60] flex items-center justify-center bg-black/65 backdrop-blur-sm p-4">
+    <div class="bg-white dark:bg-tomica-panel w-full max-w-sm rounded-2xl border border-slate-200 dark:border-tomica-border p-5 shadow-2xl space-y-4 animate-in">
+      <div class="flex items-start gap-3">
+        <div class="w-10 h-10 rounded-xl bg-rose-500/15 text-rose-500 flex items-center justify-center shrink-0">
+          <i data-lucide="alert-triangle" class="w-5 h-5"></i>
+        </div>
+        <div>
+          <h4 id="confirm-title" class="font-bold text-base">确认操作</h4>
+          <p id="confirm-message" class="text-xs text-slate-500 dark:text-slate-400 mt-1 leading-relaxed"></p>
+        </div>
+      </div>
+      <div class="flex justify-end gap-2">
+        <button id="btn-confirm-cancel" class="px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-xs font-medium">取消</button>
+        <button id="btn-confirm-ok" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-semibold">确认</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toast-container" class="fixed top-4 right-4 z-[70] space-y-2 pointer-events-none max-w-xs w-full"></div>
+
+  <datalist id="dl-brands"></datalist>
+
+  <script>
+    // ==================== INITIAL GROUNDED DATA (108 CARS FROM EXCEL) ====================
+    const INITIAL_CARS = [{"id": "car_001", "name": "toyata CELICA GT-FOUR RC", "color": "红", "version": "国行", "number": "23", "quantity": 1, "scale": "1:60", "modelYear": 2025, "prodDate": "2026-06-23", "buyDate": "2026-08-17", "price": 33.68, "imageFile": "Toyota CELICA GT-FOUR RC.jpg", "manufacturer": "多美卡（Tomica）", "series": "Premium（黑盒）", "style": "普版", "brand": "丰田", "carLine": "CELICA", "chassis": "ST185", "notes": "", "intro": ""}, {"id": "car_002", "name": "toyota sprinter TRUENO", "color": "白", "version": "国行", "number": "40", "quantity": 1, "scale": "1:60", "modelYear": 2020, "prodDate": "2021-01-04", "buyDate": "2021-11-09", "price": 58.0, "imageFile": "Toyta SPRINTER TRUENO(白）.png", "manufacturer": "多美卡（Tomica）", "series": "Premium（黑盒）", "style": "普版", "brand": "丰田", "carLine": "Corolla", "chassis": "AE86", "notes": "", "intro": ""}, {"id": "car_003", "name": "toyota sprinter TRUENO", "color": "红", "version": "国行", "number": "40", "quantity": 1, "scale": "1:60", "modelYear": 2020, "prodDate": "2021-01-04", "buyDate": "2021-11-09", "price": 58.0, "imageFile": "toyota sprinter TRUENO（红）.jpg", "manufacturer": "多美卡（Tomica）", "series": "Premium（黑盒）", "style": "初回", "brand": "丰田", "carLine": "Corolla", "chassis": "AE86", "notes": "", "intro": ""}, {"id": "car_004", "name": "INITIAL D AE86 TRUENO", "color": "白/黑", "version": "国行", "number": "145", "quantity": 1, "scale": "1:61", "modelYear": 2013, "prodDate": "2020-08-10", "buyDate": "2021-12-10", "price": 49.0, "imageFile": "INITIAL D AE86 TRUENO.jpg", "manufacturer": "多美卡（Tomica）", "series": "Standard Series（红白盒）", "style": "普版", "brand": "丰田", "carLine": "Corolla", "chassis": "AE86", "notes": "", "intro": ""}, {"id": "car_005", "name": "头文字D藤原拓海AE86", "color": "白", "version": "日版", "number": "1", "quantity": 1, "scale": "1:60", "modelYear": 2020, "prodDate": "2023-12-19", "buyDate": "2024-01-12", "price": 66.95, "imageFile": "头文字D藤原拓海AE86.png", "manufacturer": "多美卡（Tomica）", "series": "Tomica Premium Unlimited - TPU（多美卡旗舰版无限）", "style": "特别版", "brand": "丰田", "carLine": "Corolla", "chassis": "AE86", "notes": "", "intro": ""}, {"id": "car_006", "name": "toyota COROLLA LEVIN", "color": "白", "version": "国行", "number": "25", "quantity": 1, "scale": "1:60", "modelYear": 2024, "prodDate": "2024-09-09", "buyDate": "2025-01-04", "price": 41.6, "imageFile": "toyota COROLLA LEVIN.png", "manufacturer": "多美卡（Tomica）", "series": "Premium（黑盒）", "style": "初回", "brand": "丰田", "carLine": "Corolla", "chassis": "AE86", "notes": "", "intro": ""}, {"id": "car_007", "name": "toyota SPRINTER TRUENO(AE92）", "color": "黑", "version": "国行", "number": "48", "quantity": 1, "scale": "1:60", "modelYear": 2025, "prodDate": "2026-01-19", "buyDate": "2026-03-25", "price": 33.9, "imageFile": "toyota SPRINTER TRUENO(AE92）.png", "manufacturer": "多美卡（Tomica）", "series": "Premium（黑盒）", "style": "普版", "brand": "丰田", "carLine": "Corolla", "chassis": "AE92", "notes": "", "intro": ""}, {"id": "car_008", "name": "toyota COROLLA LEVIN(AE92）", "color": "白", "version": "日版", "number": "13", "quantity": 1, "scale": "1:60", "modelYear": 2025, "prodDate": "2026-07-13", "buyDate": "2026-11-04", "price": 34.36, "imageFile": "toyota COROLLA LEVIN(AE92).jpg", "manufacturer": "多美卡（Tomica）", "series": "Premium（黑盒）", "style": "普版", "brand": "丰田", "carLine": "Corolla", "chassis": "AE92", "notes": "", "intro": ""}, {"id": "car_009", "name": "Toyota YARIS WRC", "color": "赛事涂装", "version": "国行", "number": "10", "quantity": 1, "scale": "1:58", "modelYear": 2020, "prodDate": "2021-05-21", "buyDate": "2021-09-12", "price": 39.0, "imageFile": "Toyota YARIS WRC.jpg", "manufacturer": "多美卡（Tomica）", "series": "Premium（黑盒）", "style": "普版", "brand": "丰田", "carLine": "Yaris", "chassis": "GXPA16", "notes": "", "intro": ""}, {"id": "car_010", "name": "Toyota SUPRA", "color": "黑", "version": "国行", "number": "25", "quantity": 1, "scale": "1:62", "modelYear": 2021, "prodDate": "2022-08-09", "buyDate": "2022-10-03", "price": 33.65, "imageFile": "Toyota SUPRA.jpg", "manufacturer": "多美卡（Tomica）", "series": "Premium（黑盒）", "style": "普版", "brand": "丰田", "carLine": "Supra", "chassis": "A70", "notes": "", "intro": ""}, {"id": "car_011", "name": "TOYOYA GR SUPRA", "color": "灰", "version": "国行", "number": "36", "quantity": 1, "scale": "1:60", "modelYear": 2024, "prodDate": "2026-01-02", "buyDate": "2026-04-21", "price": 32.46, "imageFile": "TOYOTA GR SUPRA.png", "manufacturer": "多美卡（Tomica）", "series": "Premium（黑盒）", "style": "普版", "brand": "丰田", "carLine": "Supra", "chassis": "J29", "notes": "", "intro": ""}, {"id": "car_012", "name": "Toyota SOARER", "color": "白", "version": "国行", "number": "21", "quantity": 1, "scale": "1:63", "modelYear": 2020, "prodDate": "2021-01-29", "buyDate": "2021-08-30", "price": 37.9, "imageFile": "Toyota SOARER.png", "manufacturer": "多美卡（Tomica）", "series": "Premium（黑盒）", "style": "普版", "brand": "丰田", "carLine": "Soarer", "chassis": "Z20", "notes": "", "intro": ""}, {"id": "car_013", "name": "Toyota MARK X POLICE CAR", "color": "白", "version": "国行", "number": "24", "quantity": 1, "scale": "1:64", "modelYear": 2025, "prodDate": "2026-09-03", "buyDate": "2026-11-30", "price": 34.89, "imageFile": "grok_1796274960343.jpg", "manufacturer": "多美卡（Tomica）", "series": "Premium（黑盒）", "style": "普版", "brand": "丰田", "carLine": "Mark X", "chassis": "GRX133", "notes": "", "intro": ""}, {"id": "car_014", "name": "Toyota CROWN POLICE CAR", "color": "警车涂装", "version": "国行", "number": "10", "quantity": 1, "scale": "1:65", "modelYear": 2023, "prodDate": "2024-06-10", "buyDate": "2024-09-20", "price": 35.75, "imageFile": "Toyota CROWN POLICE CAR.jpg", "manufacturer": "多美卡（Tomica）", "series": "Premium（黑盒）", "style": "普版", "brand": "丰田", "carLine": "CROWN", "chassis": "S210", "notes": "", "intro": ""}, {"id": "car_015", "name": "Toyota CELICA XX", "color": "银", "version": "国行", "number": "14", "quantity": 1, "scale": "1:62", "modelYear": 2022, "prodDate": "2022-10-03", "buyDate": "2023-12-04", "price": 33.99, "imageFile": "Toyota CELICA XX.jpg", "manufacturer": "多美卡（Tomica）", "series": "Premium（黑盒）", "style": "普版", "brand": "丰田", "carLine": "CELICA", "chassis": "A40", "notes": "", "intro": ""}, {"id": "car_016", "name": "toyata CELICA 2000GT-ROUR", "color": "白", "version": "国行", "number": "2", "quantity": 1, "scale": "1:60", "modelYear": 2018, "prodDate": "2018-01-20", "buyDate": "2021-11-11", "price": 45.0, "imageFile": "toyata CELICA 2000GT-ROUR.png", "manufacturer": "多美卡（Tomica）", "series": "Premium（黑盒）", "style": "普版", "brand": "丰田", "carLine": "CELICA", "chassis": "ST185", "notes": "", "intro": ""}, {"id": "car_017", "name": "Toyota MR2", "color": "白", "version": "国行", "number": "40", "quantity": 1, "scale": "1:60", "modelYear": 2022, "prodDate": "2023-03-29", "buyDate": "2023-06-21", "price": 36.13, "imageFile": "Toyota MR2（白）.png", "manufacturer": "多美卡（Tomica）", "series": "Premium（黑盒）", "style": "普版", "brand": "丰田", "carLine": "MR2", "chassis": "AW11", "notes": "", "intro": ""}, {"id": "car_018", "name": "Toyota MR2", "color": "红", "version": "国行", "number": "40", "quantity": 1, "scale": "1:60", "modelYear": 2022, "prodDate": "2023-04-14", "buyDate": "2023-06-21", "price": 39.06, "imageFile": "Toyota MR2（红）.png", "manufacturer": "多美卡（Tomica）", "series": "Premium（黑盒）", "style": "初回", "brand": "丰田", "carLine": "MR2", "chassis": "AW11", "notes": "", "intro": ""}, {"id": "car_019", "name": "Toyota MR2（sw20）", "color": "红", "version": "国行", "number": "42", "quantity": 1, "scale": "1:60", "modelYear": 2024, "prodDate": "2025-06-02", "buyDate": "2025-08-15", "price": 43.96, "imageFile": "Toyota MR2（sw20）（红）.png", "manufacturer": "多美卡（Tomica）", "series": "Premium（黑盒）", "style": "普版", "brand": "丰田", "carLine": "MR2", "chassis": "SW20", "notes": "", "intro": ""}, {"id": "car_020", "name": "Toyota MR2（sw20）", "color": "黑", "version": "国行", "number": "42", "quantity": 1, "scale": "1:60", "modelYear": 2024, "prodDate": "2025-06-02", "buyDate": "2025-08-15", "price": 43.96, "imageFile": "Toyota MR2（sw20）（黑）.png", "manufacturer": "多美卡（Tomica）", "series": "Premium（黑盒）", "style": "初回", "brand": "丰田", "carLine": "MR2", "chassis": "SW20", "notes": "", "intro": ""}, {"id": "car_021", "name": "MF GHOST/TOYOTA 86 GT", "color": "红", "version": "国行", "number": "151", "quantity": 1, "scale": "1:60", "modelYear": 2012, "prodDate": "2020-06-10", "buyDate": "2023-05-02", "price": 33.02, "imageFile": "MF GHOST86 GT151.jpg", "manufacturer": "多美卡（Tomica）", "series": "Standard Series（红白盒）", "style": "普版", "brand": "丰田", "carLine": "86", "chassis": "ZN86", "notes": "", "intro": ""}, {"id": "car_022", "name": "MF GHOST/TOYOTA 86 GT", "color": "红/黑", "version": "国行", "number": "SP", "quantity": 1, "scale": "1:60", "modelYear": 2012, "prodDate": "2021-07-19", "buyDate": "2023-05-02", "price": 33.01, "imageFile": "MFGHOST 86GTSP.png", "manufacturer": "多美卡（Tomica）", "series": "Standard Series（红白盒）", "style": "特别版", "brand": "丰田", "carLine": "86", "chassis": "ZN86", "notes": "", "intro": ""}, {"id": "car_023", "name": "MF GHOST/TOYOTA 86 GT", "color": "红", "version": "日版", "number": "4", "quantity": 1, "scale": "1:64", "modelYear": 2023, "prodDate": "2023-10-10", "buyDate": "2024-07-07", "price": 53.94, "imageFile": "MF GHOSTTOYOTA 86 GT.png", "manufacturer": "多美卡（Tomica）", "series": "Tomica Premium Unlimited - TPU（多美卡旗舰版无限）", "style": "普版", "brand": "丰田", "carLine": "86", "chassis": "ZN86", "notes": "", "intro": ""}, {"id": "car_024", "name": "LEXUS LFA Nurburgring Package", "color": "黄", "version": "国行", "number": "30", "quantity": 1, "scale": "1:62", "modelYear": 2018, "prodDate": "2020-04-16", "buyDate": "2021-12-19", "price": 46.0, "imageFile": "LEXUS LFA Nurburgring Package.jpg", "manufacturer": "多美卡（Tomica）", "series": "Premium（黑盒）", "style": "普版", "brand": "雷克萨斯", "carLine": "LFA", "chassis": "LFA10", "notes": "", "intro": ""}, {"id": "car_025", "name": "头文字D庄司慎吾本田思域SiR-II（EG6）", "color": "红", "version": "日版", "number": "1", "quantity": 1, "scale": "1:62", "modelYear": 2026, "prodDate": "2026-07-15", "buyDate": "2026-09-30", "price": 61.38, "imageFile": "头文字D庄司慎吾本田思域SiR-II（EG6）.jpg", "manufacturer": "多美卡（Tomica）", "series": "Tomica Premium Unlimited - TPU（多美卡旗舰版无限）", "style": "普版", "brand": "本田", "carLine": "civic", "chassis": "EG6", "notes": "", "intro": ""}, {"id": "car_026", "name": "Honda CIVIC TYPE R (EK9）", "color": "黄", "version": "国行", "number": "37", "quantity": 1, "scale": "1:62", "modelYear": 2019, "prodDate": "2020-08-17", "buyDate": "2021-01-12", "price": 55.0, "imageFile": "Honda CIVIC TYPE R (EK9）（黄）.png", "manufacturer": "多美卡（Tomica）", "series": "Premium（黑盒）", "style": "初回", "brand": "本田", "carLine": "civic", "chassis": "EK9", "notes": "", "intro": ""}, {"id": "car_027", "name": "Honda CIVIC TYPE R (FK8）", "color": "白", "version": "国行", "number": "58", "quantity": 1, "scale": "1:64", "modelYear": 2017, "prodDate": "2019-09-20", "buyDate": "2021-01-12", "price": 29.0, "imageFile": "Honda CIVIC TYPE R (FK8）.png", "manufacturer": "多美卡（Tomica）", "series": "Standard Series（红白盒）", "style": "普版", "brand": "本田", "carLine": "civic", "chassis": "FK8", "notes": "", "intro": ""}, {"id": "car_028", "name": "Honda CIVIC TYPE R (FD2）", "color": "白", "version": "国行", "number": "37", "quantity": 1, "scale": "1:64", "modelYear": 2022, "prodDate": "2023-02-01", "buyDate": "2023-05-01", "price": 34.86, "imageFile": "Honda CIVIC TYPE R (FD2）.jpg", "manufacturer": "多美卡（Tomica）", "series": "Premium（黑盒）", "style": "普版", "brand": "本田", "carLine": "civic", "chassis": "FD2", "notes": "", "intro": ""}, {"id": "car_029", "name": "Honda CIVIC TYPE R (Fk2）", "color": "白", "version": "国行", "number": "44", "quantity": 1, "scale": "1:62", "modelYear": 2024, "prodDate": "2025-07-21", "buyDate": "2025-11-27", "price": 34.5, "imageFile": "Honda CIVIC TYPE R (Fk2）.jpg", "manufacturer": "多美卡（Tomica）", "series": "Premium（黑盒）", "style": "普版", "brand": "本田", "carLine": "civic", "chassis": "FK2", "notes": "", "intro": ""}, {"id": "car_030", "name": "Honda NSX-R", "color": "白", "version": "国行", "number": "36", "quantity": 1, "scale": "1:60", "modelYear": 2021, "prodDate": "2022-06-08", "buyDate": "2022-10-03", "price": 33.66, "imageFile": "Honda NSX Type S.png", "manufacturer": "多美卡（Tomica）", "series": "Premium（黑盒）", "style": "普版", "brand": "本田", "carLine": "NSX", "chassis": "NA2", "notes": "", "intro": ""}, {"id": "car_031", "name": "Honda NSX Type S", "color": "黑", "version": "国行", "number": "32", "quantity": 1, "scale": "1:62", "modelYear": 2022, "prodDate": "2023-04-17", "buyDate": "2023-07-17", "price": 35.99, "imageFile": "Honda NSX Type S.jpg", "manufacturer": "多美卡（Tomica）", "series": "Premium（黑盒）", "style": "普版", "brand": "本田", "carLine": "NSX", "chassis": "NC1", "notes": "", "intro": ""}, {"id": "car_032", "name": "Honda CITY TURBO Ⅱ", "color": "银", "version": "国行", "number": "35", "quantity": 1, "scale": "1:55", "modelYear": 2021, "prodDate": "2022-09-13", "buyDate": "2022-12-12", "price": 33.99, "imageFile": "Honda CITY TURBO Ⅱ.png", "manufacturer": "多美卡（Tomica）", "series": "Premium（黑盒）", "style": "普版", "brand": "本田", "carLine": "CITY", "chassis": "AA", "notes": "", "intro": ""}, {"id": "car_033", "name": "Honda TYPE R 30th Collection(DC2黄、NSX红、EK黑）", "color": "/", "version": "国行", "number": "30", "quantity": 1, "scale": "1:60", "modelYear": 2022, "prodDate": "2022-08-15", "buyDate": "2022-12-12", "price": 95.2, "imageFile": "Honda TYPE R 30th Collection(DC2黄、NSX红、EK黑）.png", "manufacturer": "多美卡（Tomica）", "series": "Premium（黑盒）", "style": "特别版", "brand": "本田", "carLine": "", "chassis": "", "notes": "", "intro": ""}, {"id": "car_034", "name": "Honda INTEGRA TYPE R（DC2）", "color": "白", "version": "日版", "number": "2", "quantity": 1, "scale": "1:62", "modelYear": 2020, "prodDate": "2020-12-10", "buyDate": "2021-03-21", "price": 50.0, "imageFile": "Honda INTEGRA TYPE R（DC2）.jpg", "manufacturer": "多美卡（Tomica）", "series": "Premium（黑盒）", "style": "普版", "brand": "本田", "carLine": "INTEGRA", "chassis": "DC2", "notes": "", "intro": ""}, {"id": "car_035", "name": "Honda PRELUDE", "color": "红", "version": "国行", "number": "24", "quantity": 1, "scale": "1:62", "modelYear": 2024, "prodDate": "2024-04-01", "buyDate": "2024-06-21", "price": 35.9, "imageFile": "Honda PRELUDE.jpg", "manufacturer": "多美卡（Tomica）", "series": "Premium（黑盒）", "style": "普版", "brand": "本田", "carLine": "PRELUDE", "chassis": "BA4", "notes": "", "intro": ""}, {"id": "car_036", "name": "Honda BALLADE SPORTS CR-X", "color": "红", "version": "国行", "number": "16", "quantity": 1, "scale": "1:60", "modelYear": 2024, "prodDate": "2025-11-19", "buyDate": "2025-04-12", "price": 35.8, "imageFile": "Honda BALLADE SPORTS CR-X.jpg", "manufacturer": "多美卡（Tomica）", "series": "Premium（黑盒）", "style": "普版", "brand": "本田", "carLine": "CR-X", "chassis": "AF", "notes": "", "intro": ""}, {"id": "car_037", "name": "头文字D池谷浩一郎尼桑S13 NISSAN SILVIA", "color": "绿", "version": "日版", "number": "/", "quantity": 1, "scale": "1:62", "modelYear": 2018, "prodDate": "2025-11-19", "buyDate": "2026-10-06", "price": 52.69, "imageFile": "头文字D池谷浩一郎尼桑S13 NISSAN SILVIA.jpg", "manufacturer": "多美卡（Tomica）", "series": "Tomica Premium Unlimited - TPU（多美卡旗舰版无限）", "style": "普版", "brand": "日产", "carLine": "SILVIA", "chassis": "S13", "notes": "", "intro": ""}, {"id": "car_038", "name": "NISSAN SILVIA（S13）", "color": "绿/金", "version": "国行", "number": "8", "quantity": 1, "scale": "1:62", "modelYear": 2018, "prodDate": "2019-05-23", "buyDate": "2021-08-03", "price": 46.0, "imageFile": "NISSAN SILVIA（S13）.jpg", "manufacturer": "多美卡（Tomica）", "series": "Premium（黑盒）", "style": "普版", "brand": "日产", "carLine": "SILVIA", "chassis": "S13", "notes": "无限定款（金）", "intro": ""}, {"id": "car_039", "name": "NISSAN FAIRLADY Z (恶魔Z）", "color": "蓝/橘", "version": "国行", "number": "9", "quantity": 1, "scale": "1:58", "modelYear": 2018, "prodDate": "2020-04-20", "buyDate": "2020-08-03", "price": 46.0, "imageFile": "NISSAN FAIRLADY Z (恶魔Z）.jpg", "manufacturer": "多美卡（Tomica）", "series": "Premium（黑盒）", "style": "普版", "brand": "日产", "carLine": "FAIRLADY Z", "chassis": "S30", "notes": "无限定款（橘）", "intro": ""}, {"id": "car_040", "name": "NISSAN FAIRLADY Z 300ZX TWIN TURBO", "color": "黄/黑", "version": "日版", "number": "9", "quantity": 1, "scale": "1:60", "modelYear": 2016, "prodDate": "2017-11-14", "buyDate": "2020-11-20", "price": 69.9, "imageFile": "NISSAN FAIRLADY Z 300ZX TWIN TURBO.jpg", "manufacturer": "多美卡（Tomica）", "series": "Premium（黑盒）", "style": "普版", "brand": "日产", "carLine": "FAIRLADY Z", "chassis": "Z32", "notes": "无限定款（黑）", "intro": ""}, {"id": "car_041", "name": "NISSAN FAIRLADY Z (Z31）", "color": "蓝", "version": "国行", "number": "15", "quantity": 1, "scale": "1:60", "modelYear": 2024, "prodDate": "2025-02-07", "buyDate": "2025-02-07", "price": 36.9, "imageFile": "NISSAN FAIRLADY Z (Z31）.jpg", "manufacturer": "多美卡（Tomica）", "series": "Premium（黑盒）", "style": "普版", "brand": "日产", "carLine": "FAIRLADY Z", "chassis": "Z31", "notes": "", "intro": ""}, {"id": "car_042", "name": "NISSAN SKYLINE GT-R （KPGC-10）", "color": "白/灰", "version": "国行", "number": "34", "quantity": 1, "scale": "1:61", "modelYear": 2019, "prodDate": "2020-07-06", "buyDate": "2021-01-12", "price": 55.0, "imageFile": "NISSAN SKYLINE GT-R （KPGC-10）.jpg", "manufacturer": "多美卡（Tomica）", "series": "Premium（黑盒）", "style": "普版", "brand": "日产", "carLine": "SKYLINE", "chassis": "KPGC-10", "notes": "无限定款（白）", "intro": ""}, {"id": "car_043", "name": "NISSAN SKYLINE 2000 GT-R （KPGC-110）", "color": "银", "version": "日版", "number": "17", "quantity": 1, "scale": "1:61", "modelYear": 2020, "prodDate": "2021-06-05", "buyDate": "2021-07-26", "price": 53.81, "imageFile": "NISSAN SKYLINE 2000 GT-R （KPGC-110）.png", "manufacturer": "多美卡（Tomica）", "series": "Premium（黑盒）", "style": "普版", "brand": "日产", "carLine": "SKYLINE", "chassis": "KPGC-110", "notes": "", "intro": ""}, {"id": "car_044", "name": "TOMICA SKTLINE 2000 TURBO GT-E-S（C210）", "color": "红", "version": "日版", "number": "8", "quantity": 1, "scale": "1:63", "modelYear": 2020, "prodDate": "2021-05-14", "buyDate": "2021-07-29", "price": 59.4, "imageFile": "TOMICA SKTLINE 2000 TURBO GT-E-S（C210）（红）.jpg", "manufacturer": "多美卡（Tomica）", "series": "Premium（黑盒）", "style": "初回", "brand": "日产", "carLine": "SKTLINE", "chassis": "C210", "notes": "限定版", "intro": ""}, {"id": "car_045", "name": "NISSAN SKTLINE 2000 TURBO GT-E-S（C210）", "color": "黑", "version": "日版", "number": "8", "quantity": 1, "scale": "1:63", "modelYear": 2020, "prodDate": "2021-05-26", "buyDate": "2021-07-29", "price": 48.6, "imageFile": "TOMICA SKTLINE 2000 TURBO GT-E-S（C210）（黑）.jpg", "manufacturer": "多美卡（Tomica）", "series": "Premium（黑盒）", "style": "普版", "brand": "日产", "carLine": "SKTLINE", "chassis": "C210", "notes": "", "intro": ""}, {"id": "car_046", "name": "NISSAN SKTLINE HT 2000 TURBO RS（R30）", "color": "红/银", "version": "国行", "number": "20", "quantity": 1, "scale": "1:63", "modelYear": 2016, "prodDate": "2020-08-10", "buyDate": "2021-03-10", "price": 52.0, "imageFile": "TOMICA SKTLINE HT 2000 TURBO RS（R30）.jpg", "manufacturer": "多美卡（Tomica）", "series": "Premium（黑盒）", "style": "普版", "brand": "日产", "carLine": "SKTLINE", "chassis": "R30", "notes": "无限定款（银）", "intro": ""}, {"id": "car_047", "name": "NISSAN SKTLINE TURBO SUPER SILHOUETTE（R30剪影）", "color": "红", "version": "国行", "number": "1", "quantity": 1, "scale": "1:67", "modelYear": 2018, "prodDate": "2020-04-18", "buyDate": "2020-08-13", "price": 46.0, "imageFile": "TOMICA SKTLINE TURBO SUPER SILHOUETTE（R30剪影）.jpg", "manufacturer": "多美卡（Tomica）", "series": "Premium（黑盒）", "style": "普版", "brand": "日产", "carLine": "SKTLINE", "chassis": "R30", "notes": "", "intro": ""}, {"id": "car_048", "name": "NISSAN SKYLINE GTS-R （R31）", "color": "黑", "version": "国行", "number": "4", "quantity": 1, "scale": "1:62", "modelYear": 2019, "prodDate": "2020-01-15", "buyDate": "2021-01-12", "price": 46.0, "imageFile": "NISSAN SKYLINE GTS-R （R31）.jpg", "manufacturer": "多美卡（Tomica）", "series": "Premium（黑盒）", "style": "普版", "brand": "日产", "carLine": "SKTLINE", "chassis": "R31", "notes": "", "intro": ""}, {"id": "car_049", "name": "头文字D中里毅日产GTR32", "color": "黑", "version": "日版", "number": "/", "quantity": 1, "scale": "1:62", "modelYear": 2017, "prodDate": "2026-07-20", "buyDate": "2026-09-30", "price": 61.38, "imageFile": "头文字D中里毅日产GTR32.jpg", "manufacturer": "多美卡（Tomica）", "series": "Tomica Premium Unlimited - TPU（多美卡旗舰版无限）", "style": "普版", "brand": "日产", "carLine": "SKTLINE", "chassis": "R32", "notes": "", "intro": ""}, {"id": "car_050", "name": "NISSAN SKYLINE GT-R （BNR32）", "color": "黑", "version": "国行", "number": "26", "quantity": 1, "scale": "1:62", "modelYear": 2017, "prodDate": "2020-06-01", "buyDate": "2021-01-12", "price": 49.0, "imageFile": "NISSAN SKYLINE GT-R （BNR32）.jpg", "manufacturer": "多美卡（Tomica）", "series": "Premium（黑盒）", "style": "普版", "brand": "日产", "carLine": "SKTLINE", "chassis": "R32", "notes": "", "intro": ""}, {"id": "car_051", "name": "NISSAN SKYLINE GT-R （R33）", "color": "白", "version": "日版", "number": "13", "quantity": 1, "scale": "1:62", "modelYear": 2016, "prodDate": "2017-09-07", "buyDate": "2021-07-26", "price": 173.19, "imageFile": "NISSAN SKYLINE GT-R （R33）.jpg", "manufacturer": "多美卡（Tomica）", "series": "Premium（黑盒）", "style": "普版", "brand": "日产", "carLine": "SKTLINE", "chassis": "R33", "notes": "", "intro": ""}, {"id": "car_052", "name": "NISSAN SKYLINE GT-R V-SPECⅡ nur（R34）", "color": "蓝/金", "version": "日版", "number": "11", "quantity": 1, "scale": "1:62", "modelYear": 2014, "prodDate": "2020-08-27", "buyDate": "2021-03-11", "price": 51.0, "imageFile": "NISSAN SKYLINE GT-R V-SPECⅡ nur（R34）.jpg", "manufacturer": "多美卡（Tomica）", "series": "Premium（黑盒）", "style": "普版", "brand": "日产", "carLine": "SKTLINE", "chassis": "R34", "notes": "无限定款（金）", "intro": ""}, {"id": "car_053", "name": "NISSAN  GT-R （R35）", "color": "银", "version": "国行", "number": "17", "quantity": 1, "scale": "1:62", "modelYear": 2023, "prodDate": "2025-12-08", "buyDate": "2026-04-08", "price": 33.1, "imageFile": "NISSAN  GT-R.jpg", "manufacturer": "多美卡（Tomica）", "series": "Premium（黑盒）", "style": "普版", "brand": "日产", "carLine": "GTR", "chassis": "R35", "notes": "", "intro": ""}, {"id": "car_054", "name": "NISSAN  GT-R （2025）", "color": "蓝", "version": "国行", "number": "49", "quantity": 1, "scale": "1:62", "modelYear": 2025, "prodDate": "2026-01-26", "buyDate": "2026-04-24", "price": 27.24, "imageFile": "NISSAN  GT-R （2025）（蓝）.png", "manufacturer": "多美卡（Tomica）", "series": "Premium（黑盒）", "style": "初回", "brand": "日产", "carLine": "GTR", "chassis": "R35", "notes": "限定版", "intro": ""}, {"id": "car_055", "name": "NISSAN  GT-R50 by ITALDESIGN", "color": "红", "version": "港行", "number": "23", "quantity": 1, "scale": "1:62", "modelYear": 2021, "prodDate": "2021-07-06", "buyDate": "2021-09-17", "price": 62.0, "imageFile": "NISSAN  GT-R50 by ITALDESIGN（红）.jpg", "manufacturer": "多美卡（Tomica）", "series": "Premium（黑盒）", "style": "初回", "brand": "日产", "carLine": "GTR", "chassis": "R50", "notes": "限定版", "intro": ""}, {"id": "car_056", "name": "NISSAN  GT-R50 by ITALDESIGN", "color": "黑", "version": "港行", "number": "23", "quantity": 1, "scale": "1:62", "modelYear": 2021, "prodDate": "2021-07-06", "buyDate": "2026-09-13", "price": 58.0, "imageFile": "NISSAN  GT-R50 by ITALDESIGN（黑）.jpg", "manufacturer": "多美卡（Tomica）", "series": "Premium（黑盒）", "style": "普版", "brand": "日产", "carLine": "GTR", "chassis": "R50", "notes": "", "intro": ""}, {"id": "car_057", "name": "GT-R 50周年 4车 （PGC10、R32、R35红、R35白）", "color": "/", "version": "国行", "number": "50", "quantity": 1, "scale": "1:60", "modelYear": 2018, "prodDate": "2021-04-19", "buyDate": "2021-07-26", "price": 109.0, "imageFile": "Screenshot_2026-11-20-14-22-34-45_31f8a70043d07079629586283eb56679.jpg", "manufacturer": "多美卡（Tomica）", "series": "50th Anniversary", "style": "特别版", "brand": "日产", "carLine": "GTR", "chassis": "", "notes": "", "intro": ""}, {"id": "car_058", "name": "NISSAN LEOPARD", "color": "黄", "version": "国行", "number": "10", "quantity": 1, "scale": "1:63", "modelYear": 2017, "prodDate": "2024-08-12", "buyDate": "2025-01-23", "price": 59.67, "imageFile": "NISSAN LEOPARD.png", "manufacturer": "多美卡（Tomica）", "series": "Premium（黑盒）", "style": "周年纪念", "brand": "日产", "carLine": "LEOPARD", "chassis": "F31", "notes": "", "intro": ""}, {"id": "car_059", "name": "NISSAN 180SX", "color": "黑", "version": "国行", "number": "6", "quantity": 1, "scale": "1:62", "modelYear": 2024, "prodDate": "2024-12-03", "buyDate": "2025-05-24", "price": 36.98, "imageFile": "NISSAN 180SX.png", "manufacturer": "多美卡（Tomica）", "series": "Premium（黑盒）", "style": "普版", "brand": "日产", "carLine": "180SX", "chassis": "S13", "notes": "", "intro": ""}, {"id": "car_060", "name": "NISSAN SILVIA（S15）", "color": "黄", "version": "国行", "number": "19", "quantity": 1, "scale": "1:62", "modelYear": 2023, "prodDate": "2023-12-03", "buyDate": "2024-02-25", "price": 36.98, "imageFile": "NISSAN SILVIA（S15）.png", "manufacturer": "多美卡（Tomica）", "series": "Premium（黑盒）", "style": "普版", "brand": "日产", "carLine": "SILVIA", "chassis": "S15", "notes": "", "intro": ""}, {"id": "car_061", "name": "NISSAN STAGEA", "color": "白", "version": "日版", "number": "50", "quantity": 1, "scale": "1:63", "modelYear": 2025, "prodDate": "2026-03-09", "buyDate": "2026-05-18", "price": 33.5, "imageFile": "NISSAN STAGEA.jpg", "manufacturer": "多美卡（Tomica）", "series": "Premium（黑盒）", "style": "普版", "brand": "日产", "carLine": "STAGEA", "chassis": "WC34", "notes": "", "intro": ""}, {"id": "car_062", "name": "MAZDA SAVANNA RX-7 (SA22C）", "color": "绿", "version": "国行", "number": "29", "quantity": 1, "scale": "1:61", "modelYear": 2022, "prodDate": "2023-06-23", "buyDate": "2023-09-08", "price": 38.0, "imageFile": "MAZDA SAVANNA RX-7 (SA22C）.png", "manufacturer": "多美卡（Tomica）", "series": "Premium（黑盒）", "style": "普版", "brand": "马自达", "carLine": "SAVANNA", "chassis": "SA22C", "notes": "", "intro": ""}, {"id": "car_063", "name": "MAZDA SAVANNA RX-7 (FC)", "color": "白", "version": "国行", "number": "38", "quantity": 1, "scale": "1:61", "modelYear": 2019, "prodDate": "2020-08-24", "buyDate": "2021-01-12", "price": 55.0, "imageFile": "MAZDA SAVANNA RX-7 (FC).png", "manufacturer": "多美卡（Tomica）", "series": "Premium（黑盒）", "style": "普版", "brand": "马自达", "carLine": "SAVANNA", "chassis": "FC", "notes": "分年购入：2021年46.00、2023年59.00", "intro": ""}, {"id": "car_064", "name": "头文字D高桥启介RX-7", "color": "黄", "version": "国行", "number": "12", "quantity": 1, "scale": "1:61", "modelYear": 2023, "prodDate": "2022-12-15", "buyDate": "2023-10-22", "price": 59.0, "imageFile": "头文字D高桥启介RX-7.png", "manufacturer": "多美卡（Tomica）", "series": "Tomica Premium Unlimited - TPU（多美卡旗舰版无限）", "style": "特别版", "brand": "马自达", "carLine": "SAVANNA", "chassis": "FD", "notes": "", "intro": ""}, {"id": "car_065", "name": "MAZDA EUNOS ROAD STER", "color": "红", "version": "国行", "number": "14", "quantity": 1, "scale": "1:57", "modelYear": 2024, "prodDate": "2024-10-02", "buyDate": "2025-02-17", "price": 45.45, "imageFile": "MAZDA EUNOS ROAD STER（红）.png", "manufacturer": "多美卡（Tomica）", "series": "Premium（黑盒）", "style": "初回", "brand": "马自达", "carLine": "MX5", "chassis": "NA", "notes": "", "intro": ""}, {"id": "car_066", "name": "MAZDA EUNOS ROAD STER", "color": "绿", "version": "国行", "number": "14", "quantity": 1, "scale": "1:57", "modelYear": 2024, "prodDate": "2024-10-02", "buyDate": "2025-02-17", "price": 37.45, "imageFile": "MAZDA EUNOS ROAD STER（绿）.png", "manufacturer": "多美卡（Tomica）", "series": "Premium（黑盒）", "style": "普版", "brand": "马自达", "carLine": "MX5", "chassis": "ND", "notes": "限定版", "intro": ""}, {"id": "car_067", "name": "Subaru WRX S4 STI Sport#", "color": "白", "version": "国行", "number": "115", "quantity": 1, "scale": "1:62", "modelYear": 2020, "prodDate": "2021-07-13", "buyDate": "2022-01-12", "price": 29.0, "imageFile": "Subaru WRX S4 STI Sport#（白）.png", "manufacturer": "多美卡（Tomica）", "series": "Standard Series（红白盒）", "style": "特别版", "brand": "斯巴鲁", "carLine": "WRX", "chassis": "VA", "notes": "限定版", "intro": ""}, {"id": "car_068", "name": "Subaru WRX S4 STI Sport#", "color": "蓝", "version": "国行", "number": "115", "quantity": 1, "scale": "1:62", "modelYear": 2020, "prodDate": "2021-07-09", "buyDate": "2022-01-12", "price": 29.0, "imageFile": "Subaru WRX S4 STI Sport#（蓝）.png", "manufacturer": "多美卡（Tomica）", "series": "Standard Series（红白盒）", "style": "普版", "brand": "斯巴鲁", "carLine": "WRX", "chassis": "VA", "notes": "", "intro": ""}, {"id": "car_069", "name": "SUBARU IMPREZA WRX type R STi Version", "color": "蓝", "version": "国行", "number": "30", "quantity": 1, "scale": "1:61", "modelYear": 2021, "prodDate": "2022-05-16", "buyDate": "2022-09-04", "price": 45.0, "imageFile": "SUBARU IMPREZA WRX type R STi Version.png", "manufacturer": "多美卡（Tomica）", "series": "Premium（黑盒）", "style": "普版", "brand": "斯巴鲁", "carLine": "IMPREZA", "chassis": "", "notes": "", "intro": ""}, {"id": "car_070", "name": "Subaru WRX  STI NBR CHALLENGE", "color": "蓝", "version": "国行", "number": "24", "quantity": 1, "scale": "1:62", "modelYear": 2017, "prodDate": "2022-06-07", "buyDate": "2022-10-06", "price": 33.56, "imageFile": "Subaru WRX  STINBR CHALLENGE.png", "manufacturer": "多美卡（Tomica）", "series": "Premium（黑盒）", "style": "普版", "brand": "斯巴鲁", "carLine": "WRX", "chassis": "VA", "notes": "", "intro": ""}, {"id": "car_071", "name": "SUBARU IMPREZA WRX", "color": "灰", "version": "国行", "number": "23", "quantity": 1, "scale": "1:61", "modelYear": 2022, "prodDate": "2023-10-31", "buyDate": "2023-11-02", "price": 38.0, "imageFile": "SUBARU IMPREZA WRX.png", "manufacturer": "多美卡（Tomica）", "series": "Premium（黑盒）", "style": "普版", "brand": "斯巴鲁", "carLine": "IMPREZA", "chassis": "GC8", "notes": "", "intro": ""}, {"id": "car_072", "name": "SUBARU IMPREZA 22B STi Version", "color": "蓝", "version": "国行", "number": "/", "quantity": 1, "scale": "1:61", "modelYear": 2015, "prodDate": "2024-08-12", "buyDate": "2025-01-23", "price": 59.67, "imageFile": "SUBARU IMPREZA 22B STi Version.png", "manufacturer": "多美卡（Tomica）", "series": "Premium（黑盒）", "style": "周年纪念", "brand": "斯巴鲁", "carLine": "IMPREZA", "chassis": "GC8", "notes": "", "intro": ""}, {"id": "car_073", "name": "SUBARU BRZ R&D SPORT", "color": "蓝", "version": "国行", "number": "18", "quantity": 1, "scale": "1:60", "modelYear": 2018, "prodDate": "2020-04-13", "buyDate": "2020-08-03", "price": 49.0, "imageFile": "SUBARU BRZ R&D SPORT.png", "manufacturer": "多美卡（Tomica）", "series": "Premium（黑盒）", "style": "普版", "brand": "斯巴鲁", "carLine": "BRZ", "chassis": "", "notes": "无限定款（黄）", "intro": ""}, {"id": "car_074", "name": "MITSUBISHI LANCER GSR Evolution Ⅲ", "color": "黑", "version": "日版", "number": "23", "quantity": 1, "scale": "1:61", "modelYear": 2017, "prodDate": "2020-06-20", "buyDate": "2021-03-10", "price": 51.0, "imageFile": "MITSUBISHI LANCER GSR Evolution Ⅲ.png", "manufacturer": "多美卡（Tomica）", "series": "Premium（黑盒）", "style": "普版", "brand": "三菱", "carLine": "Lancer Evolution", "chassis": "CE9A（3代）", "notes": "", "intro": ""}, {"id": "car_075", "name": "MITSUBISHI LANCER GSR Evolution Ⅳ", "color": "黑", "version": "日版", "number": "186", "quantity": 1, "scale": "1:64", "modelYear": 2019, "prodDate": "2020-08-03", "buyDate": "2020-08-03", "price": 135.09, "imageFile": "MITSUBISHI LANCER GSR Evolution Ⅳ.png", "manufacturer": "多美卡（Tomica）", "series": "TLV", "style": "特别版", "brand": "三菱", "carLine": "LANCER Evolution", "chassis": "CN9A", "notes": "", "intro": ""}, {"id": "car_076", "name": "MITSUBISHI LANCER GSR Evolution Ⅴ", "color": "白", "version": "日版", "number": "187", "quantity": 1, "scale": "1:64", "modelYear": 2019, "prodDate": "2020-08-03", "buyDate": "2020-08-03", "price": 139.91, "imageFile": "MITSUBISHI LANCER GSR Evolution Ⅴ.png", "manufacturer": "多美卡（Tomica）", "series": "TLV", "style": "特别版", "brand": "三菱", "carLine": "LANCER  Evolution", "chassis": "CP9A（5代）", "notes": "", "intro": ""}, {"id": "car_077", "name": "MITSUBISHI LANCER  Evolution Ⅵ GSR", "color": "白", "version": "国行", "number": "13", "quantity": 1, "scale": "1:61", "modelYear": 2021, "prodDate": "2022-07-19", "buyDate": "2022-08-31", "price": 50.3, "imageFile": "grok_1795163783168.jpg", "manufacturer": "多美卡（Tomica）", "series": "Premium（黑盒）", "style": "初回", "brand": "三菱", "carLine": "LANCER  Evolution", "chassis": "CP9A（6代）", "notes": "限定版", "intro": ""}, {"id": "car_078", "name": "MITSUBISHI LANCER  Evolution Ⅵ GSR", "color": "蓝", "version": "国行", "number": "13", "quantity": 1, "scale": "1:61", "modelYear": 2021, "prodDate": "2022-07-19", "buyDate": "2022-08-31", "price": 38.6, "imageFile": "grok_1795163797517.jpg", "manufacturer": "多美卡（Tomica）", "series": "Premium（黑盒）", "style": "普版", "brand": "三菱", "carLine": "LANCER  Evolution", "chassis": "CP9A（6代）", "notes": "", "intro": ""}, {"id": "car_079", "name": "MITSUBISHI LANCER  EVOLUTION FILNAL EDITION", "color": "灰", "version": "国行", "number": "2", "quantity": 1, "scale": "1:61", "modelYear": 2023, "prodDate": "2023-10-09", "buyDate": "2023-12-20", "price": 33.68, "imageFile": "MITSUBISHI LANCER  EVOLUTION FILNAL EDITION（灰）.png", "manufacturer": "多美卡（Tomica）", "series": "Premium（黑盒）", "style": "普版", "brand": "三菱", "carLine": "LANCER  Evolution", "chassis": "CZ4A（10代）", "notes": "", "intro": ""}, {"id": "car_080", "name": "MITSUBISHI LANCER  EVOLUTION FILNAL EDITION", "color": "红", "version": "国行", "number": "2", "quantity": 1, "scale": "1:61", "modelYear": 2023, "prodDate": "2023-09-19", "buyDate": "2023-12-20", "price": 75.0, "imageFile": "MITSUBISHI LANCER  EVOLUTION FILNAL EDITION（红）.png", "manufacturer": "多美卡（Tomica）", "series": "Premium（黑盒）", "style": "初回", "brand": "三菱", "carLine": "LANCER  Evolution", "chassis": "CZ4A（10代）", "notes": "限定版", "intro": ""}, {"id": "car_081", "name": "MITSUBISHI   PAJERO", "color": "灰", "version": "国行", "number": "4", "quantity": 1, "scale": "1:62", "modelYear": 2021, "prodDate": "2022-07-19", "buyDate": "2022-10-26", "price": 33.57, "imageFile": "MITSUBISHI   PAJERO.png", "manufacturer": "多美卡（Tomica）", "series": "Premium（黑盒）", "style": "普版", "brand": "三菱", "carLine": "PAJERO", "chassis": "V43", "notes": "", "intro": ""}, {"id": "car_082", "name": "MITSUBISHI   GTO TWIN TURBO", "color": "红", "version": "国行", "number": "10", "quantity": 1, "scale": "1:63", "modelYear": 2016, "prodDate": "2024-08-05", "buyDate": "2025-01-23", "price": 59.67, "imageFile": "MITSUBISHI   GTO TWIN TURBO.png", "manufacturer": "多美卡（Tomica）", "series": "Premium（黑盒）", "style": "周年纪念", "brand": "三菱", "carLine": "3000GT", "chassis": "Z16A", "notes": "", "intro": ""}, {"id": "car_083", "name": "MITSUBISHI   STSRION", "color": "黑", "version": "国行", "number": "13", "quantity": 1, "scale": "1:62", "modelYear": 2023, "prodDate": "2024-08-05", "buyDate": "2024-10-17", "price": 35.9, "imageFile": "MITSUBISHI   STSRION.png", "manufacturer": "多美卡（Tomica）", "series": "Premium（黑盒）", "style": "普版", "brand": "三菱", "carLine": "STSRION", "chassis": "A180", "notes": "", "intro": ""}, {"id": "car_084", "name": "F40", "color": "红", "version": "日版", "number": "31", "quantity": 1, "scale": "1:62", "modelYear": 2018, "prodDate": "2021-03-20", "buyDate": "2021-08-03", "price": 57.55, "imageFile": "F40（红）.png", "manufacturer": "多美卡（Tomica）", "series": "Premium（黑盒）", "style": "普版", "brand": "法拉利", "carLine": "F40", "chassis": "F120 AB", "notes": "", "intro": ""}, {"id": "car_085", "name": "F40", "color": "蓝", "version": "日版", "number": "31", "quantity": 1, "scale": "1:62", "modelYear": 2018, "prodDate": "2019-12-10", "buyDate": "2021-08-03", "price": 81.68, "imageFile": "F40(蓝）.png", "manufacturer": "多美卡（Tomica）", "series": "Premium（黑盒）", "style": "初回", "brand": "法拉利", "carLine": "F40", "chassis": "F120 AB", "notes": "", "intro": ""}, {"id": "car_086", "name": "F50", "color": "黄", "version": "日版", "number": "6", "quantity": 1, "scale": "1:62", "modelYear": 2022, "prodDate": "2022-12-13", "buyDate": "2023-05-01", "price": 52.47, "imageFile": "F50（黄）.png", "manufacturer": "多美卡（Tomica）", "series": "Premium（黑盒）", "style": "初回", "brand": "法拉利", "carLine": "F50", "chassis": "F130", "notes": "", "intro": ""}, {"id": "car_087", "name": "F50", "color": "红", "version": "日版", "number": "6", "quantity": 1, "scale": "1:62", "modelYear": 2022, "prodDate": "2022-11-22", "buyDate": "2023-05-01", "price": 48.51, "imageFile": "F50（红）.png", "manufacturer": "多美卡（Tomica）", "series": "Premium（黑盒）", "style": "普版", "brand": "法拉利", "carLine": "F50", "chassis": "F130", "notes": "", "intro": ""}, {"id": "car_088", "name": "FERRARI F355", "color": "黄", "version": "日版", "number": "8", "quantity": 1, "scale": "1:62", "modelYear": 2022, "prodDate": "2023-07-17", "buyDate": "2023-11-11", "price": 51.43, "imageFile": "FERRARI F355（黄）.png", "manufacturer": "多美卡（Tomica）", "series": "Premium（黑盒）", "style": "初回", "brand": "法拉利", "carLine": "F355", "chassis": "F129", "notes": "", "intro": ""}, {"id": "car_089", "name": "FERRARI F355", "color": "红", "version": "日版", "number": "8", "quantity": 1, "scale": "1:62", "modelYear": 2022, "prodDate": "2023-07-15", "buyDate": "2023-11-11", "price": 44.9, "imageFile": "FERRARI F355（红）.jpg", "manufacturer": "多美卡（Tomica）", "series": "Premium（黑盒）", "style": "普版", "brand": "法拉利", "carLine": "F355", "chassis": "F129", "notes": "无限定款（黑）", "intro": ""}, {"id": "car_090", "name": "ENZO FERRARI", "color": "红/黑", "version": "国行", "number": "20", "quantity": 1, "scale": "1:62", "modelYear": 2023, "prodDate": "2024-02-19", "buyDate": "2024-04-29", "price": 44.9, "imageFile": "ENZO FERRARI.jpg", "manufacturer": "多美卡（Tomica）", "series": "Premium（黑盒）", "style": "普版", "brand": "法拉利", "carLine": "ENZO", "chassis": "F140", "notes": "无限定款（黄）", "intro": ""}, {"id": "car_091", "name": "TESTAROSSA", "color": "红/黄", "version": "日版", "number": "6", "quantity": 1, "scale": "1:61", "modelYear": 2018, "prodDate": "2021-03-20", "buyDate": "2021-08-11", "price": 54.77, "imageFile": "TESTAROSSA.jpg", "manufacturer": "多美卡（Tomica）", "series": "Premium（黑盒）", "style": "普版", "brand": "法拉利", "carLine": "TESTAROSSA", "chassis": "F110", "notes": "", "intro": ""}, {"id": "car_092", "name": "FERRARI 512 TR", "color": "红", "version": "港行", "number": "8", "quantity": 1, "scale": "1:61", "modelYear": 2025, "prodDate": "2026-03-24", "buyDate": "2026-05-03", "price": 50.29, "imageFile": "FERRARI 512 TR(红）.png", "manufacturer": "多美卡（Tomica）", "series": "Premium（黑盒）", "style": "普版", "brand": "法拉利", "carLine": "512", "chassis": "F110 HB", "notes": "", "intro": ""}, {"id": "car_093", "name": "FERRARI 512 TR", "color": "黑", "version": "港行", "number": "8", "quantity": 1, "scale": "1:61", "modelYear": 2025, "prodDate": "2026-02-24", "buyDate": "2026-05-03", "price": 50.29, "imageFile": "FERRARI 512 TR(黑）.jpg", "manufacturer": "多美卡（Tomica）", "series": "Premium（黑盒）", "style": "初回", "brand": "法拉利", "carLine": "512", "chassis": "F110 HB", "notes": "限定版", "intro": ""}, {"id": "car_094", "name": "LAMBORGHINI COUNTACH LP500S", "color": "蓝", "version": "国行", "number": "10", "quantity": 1, "scale": "1:61", "modelYear": 2015, "prodDate": "2020-04-20", "buyDate": "2021-09-03", "price": 37.9, "imageFile": "LAMBORGHINI COUNTACH LP500S.jpg", "manufacturer": "多美卡（Tomica）", "series": "Premium（黑盒）", "style": "普版", "brand": "兰博基尼", "carLine": "COUNTACH", "chassis": "LP112", "notes": "", "intro": ""}, {"id": "car_095", "name": "Lamborghini Miura Jota SVR", "color": "红", "version": "国行", "number": "5", "quantity": 1, "scale": "1:61", "modelYear": 2017, "prodDate": "2021-11-06", "buyDate": "2021-09-26", "price": 32.64, "imageFile": "grok_1795168868333.jpg", "manufacturer": "多美卡（Tomica）", "series": "Premium（黑盒）", "style": "普版", "brand": "兰博基尼", "carLine": "Miura", "chassis": "P400S", "notes": "", "intro": ""}, {"id": "car_096", "name": "Lamborghini Countach 25th ANNIVERSARY", "color": "红", "version": "国行", "number": "12", "quantity": 1, "scale": "1:61", "modelYear": 2020, "prodDate": "2021-04-20", "buyDate": "2021-09-21", "price": 38.8, "imageFile": "Lamborghini Countach 25th ANNIVERSARY（红）.jpg", "manufacturer": "多美卡（Tomica）", "series": "Premium（黑盒）", "style": "普版", "brand": "兰博基尼", "carLine": "Countach", "chassis": "LP112", "notes": "", "intro": ""}, {"id": "car_097", "name": "Lamborghini Countach 25th ANNIVERSARY", "color": "银", "version": "国行", "number": "12", "quantity": 1, "scale": "1:61", "modelYear": 2020, "prodDate": "2021-04-20", "buyDate": "2021-09-21", "price": 38.8, "imageFile": "Lamborghini Countach 25th ANNIVERSARY（银）.jpg", "manufacturer": "多美卡（Tomica）", "series": "Premium（黑盒）", "style": "初回", "brand": "兰博基尼", "carLine": "Countach", "chassis": "LP112", "notes": "无限定款（橙）", "intro": ""}, {"id": "car_098", "name": "LAMBORGHINI Gallardo Superleggera", "color": "绿", "version": "国行", "number": "33", "quantity": 1, "scale": "1:62", "modelYear": 2019, "prodDate": "2020-09-17", "buyDate": "2021-09-11", "price": 34.9, "imageFile": "LAMBORGHINI Gallardo Superleggera.jpg", "manufacturer": "多美卡（Tomica）", "series": "Premium（黑盒）", "style": "普版", "brand": "兰博基尼", "carLine": "Gallardo", "chassis": "L140", "notes": "无限定款（黄）", "intro": ""}, {"id": "car_099", "name": "Lamborghini Murcielago", "color": "橙", "version": "国行", "number": "5", "quantity": 1, "scale": "1:62", "modelYear": 2022, "prodDate": "2023-04-15", "buyDate": "2023-09-09", "price": 36.99, "imageFile": "Lamborghini Murcielago.jpg", "manufacturer": "多美卡（Tomica）", "series": "Premium（黑盒）", "style": "普版", "brand": "兰博基尼", "carLine": "Murcielago", "chassis": "LP640", "notes": "", "intro": ""}, {"id": "car_100", "name": "Lamborghini Diablo SV", "color": "黄", "version": "国行", "number": "15", "quantity": 1, "scale": "1:62", "modelYear": 2018, "prodDate": "2021-04-20", "buyDate": "2021-09-03", "price": 34.99, "imageFile": "Lamborghini Diablo SV.png", "manufacturer": "多美卡（Tomica）", "series": "Premium（黑盒）", "style": "普版", "brand": "兰博基尼", "carLine": "Diablo", "chassis": "L132", "notes": "", "intro": ""}, {"id": "car_101", "name": "McLaren F1", "color": "橙", "version": "国行", "number": "29", "quantity": 1, "scale": "1:60", "modelYear": 2020, "prodDate": "2021-12-04", "buyDate": "2022-01-12", "price": 55.0, "imageFile": "McLaren F1.png", "manufacturer": "多美卡（Tomica）", "series": "Premium（黑盒）", "style": "普版", "brand": "迈凯伦", "carLine": "F1", "chassis": "", "notes": "无限定款（橙）", "intro": ""}, {"id": "car_102", "name": "McLaren Senna", "color": "蓝", "version": "国行", "number": "14", "quantity": 1, "scale": "1:62", "modelYear": 2018, "prodDate": "2021-05-03", "buyDate": "2021-09-15", "price": 34.9, "imageFile": "McLaren Senna.png", "manufacturer": "多美卡（Tomica）", "series": "Premium（黑盒）", "style": "普版", "brand": "迈凯伦", "carLine": "Senna", "chassis": "", "notes": "无限定款（黑）", "intro": ""}, {"id": "car_103", "name": "ASTON MARTIN VANQUISH ZAGATO", "color": "红", "version": "国行", "number": "10", "quantity": 1, "scale": "1:62", "modelYear": 2019, "prodDate": "2021-03-20", "buyDate": "2021-09-23", "price": 32.64, "imageFile": "ASTON MARTIN VANQUISH ZAGATO.png", "manufacturer": "多美卡（Tomica）", "series": "Standard Series（红白盒）", "style": "周年纪念", "brand": "阿斯顿·马丁", "carLine": "", "chassis": "", "notes": "", "intro": ""}, {"id": "car_104", "name": "ASTON MARTIN DB5", "color": "银", "version": "国行", "number": "35", "quantity": 1, "scale": "1:62", "modelYear": 2019, "prodDate": "2021-01-23", "buyDate": "2021-09-23", "price": 32.64, "imageFile": "ASTON MARTIN DB5.png", "manufacturer": "多美卡（Tomica）", "series": "Premium（黑盒）", "style": "普版", "brand": "阿斯顿·马丁", "carLine": "DB5", "chassis": "", "notes": "", "intro": ""}, {"id": "car_105", "name": "LOTUS ESPRIT", "color": "白", "version": "国行", "number": "45", "quantity": 1, "scale": "1:61", "modelYear": 2025, "prodDate": "2025-09-08", "buyDate": "2025-11-26", "price": 35.9, "imageFile": "LOTUS ESPRIT.png", "manufacturer": "多美卡（Tomica）", "series": "Premium（黑盒）", "style": "普版", "brand": "路特斯", "carLine": "ESPRIT", "chassis": "", "notes": "", "intro": ""}, {"id": "car_106", "name": "PONTIAC FIREBIRD", "color": "黑", "version": "国行", "number": "21", "quantity": 1, "scale": "1:67", "modelYear": 2022, "prodDate": "2023-10-09", "buyDate": "2024-10-08", "price": 34.9, "imageFile": "grok_1795700839097.jpg", "manufacturer": "多美卡（Tomica）", "series": "Premium（黑盒）", "style": "普版", "brand": "庞蒂亚克", "carLine": "FIREBIRD", "chassis": "二代", "notes": "", "intro": ""}, {"id": "car_107", "name": "Mercedes-Benz 190E 2.5-16 EVOLUTION Ⅱ", "color": "黑", "version": "港行", "number": "21", "quantity": 1, "scale": "1:62", "modelYear": 2025, "prodDate": "2026-03-28", "buyDate": "2026-07-13", "price": 42.0, "imageFile": "Mercedes-Benz 190E 2.5-16 EVOLUTION Ⅱ.jpg", "manufacturer": "多美卡（Tomica）", "series": "Premium（黑盒）", "style": "普版", "brand": "奔驰", "carLine": "190（C）", "chassis": "w201", "notes": "", "intro": ""}, {"id": "car_108", "name": "SPORTS CAR HISTORTY COLLECTION", "color": "/", "version": "国行", "number": "194422", "quantity": 1, "scale": "", "modelYear": null, "prodDate": "", "buyDate": "", "price": 110.0, "imageFile": "SPORTS CAR HISTORTY COLLECTION.png", "manufacturer": "多美卡（Tomica）", "series": "Premium（黑盒）", "style": "特别版", "brand": "其他", "carLine": "", "chassis": "", "notes": "", "intro": ""}];
+
+    const STORAGE_KEY_CARS = 'tomica_vault_cars_v1';
+    const STORAGE_KEY_THEME = 'tomica_vault_theme_v1';
+    const STORAGE_KEY_SYNC = 'tomica_vault_sync_cfg_v1';
+
+    // ==================== STATE ====================
+    const state = {
+      cars: [],
+      images: new Map(), // carId -> compressed dataURL
+      view: 'gallery',
+      layout: 'grid',
+      theme: 'dark',
+      editingId: null,
+      pendingPhotoDataUrl: null,
+      photoRemoved: false,
+      unmatchedFiles: [], // { name, dataUrl }
+      filters: {
+        search: '',
+        brand: '',
+        series: '',
+        style: '',
+        version: '',
+        photoStatus: '',
+        sortBy: 'default',
+      },
+      charts: {},
+      confirmCallback: null,
+    };
+
+    // ==================== SAFE STORAGE & INDEXEDDB ====================
+    function safeGetLS(key) {
+      try { return localStorage.getItem(key); } catch (e) { return null; }
+    }
+    function safeSetLS(key, val) {
+      try { localStorage.setItem(key, val); return true; } catch (e) { return false; }
+    }
+
+    let idbInstance = null;
+    function openImageDB() {
+      return new Promise((resolve) => {
+        try {
+          const req = indexedDB.open('TomicaVaultImagesDB', 1);
+          req.onupgradeneeded = (e) => {
+            const db = e.target.result;
+            if (!db.objectStoreNames.contains('images')) {
+              db.createObjectStore('images', { keyPath: 'id' });
+            }
+          };
+          req.onsuccess = (e) => { idbInstance = e.target.result; resolve(idbInstance); };
+          req.onerror = () => resolve(null);
+        } catch (e) {
+          resolve(null);
+        }
+      });
+    }
+
+    async function loadAllImagesFromDB() {
+      const db = await openImageDB();
+      if (!db) return;
+      return new Promise((resolve) => {
+        try {
+          const tx = db.transaction('images', 'readonly');
+          const store = tx.objectStore('images');
+          const req = store.getAll();
+          req.onsuccess = () => {
+            (req.result || []).forEach(item => state.images.set(item.id, item.dataUrl));
+            resolve();
+          };
+          req.onerror = () => resolve();
+        } catch (e) { resolve(); }
+      });
+    }
+
+    function saveImageToDB(carId, dataUrl) {
+      state.images.set(carId, dataUrl);
+      if (!idbInstance) return;
+      try {
+        const tx = idbInstance.transaction('images', 'readwrite');
+        tx.objectStore('images').put({ id: carId, dataUrl });
+      } catch (e) {}
+    }
+
+    function deleteImageFromDB(carId) {
+      state.images.delete(carId);
+      if (!idbInstance) return;
+      try {
+        const tx = idbInstance.transaction('images', 'readwrite');
+        tx.objectStore('images').delete(carId);
+      } catch (e) {}
+    }
+
+    function clearAllImagesDB() {
+      state.images.clear();
+      if (!idbInstance) return;
+      try {
+        const tx = idbInstance.transaction('images', 'readwrite');
+        tx.objectStore('images').clear();
+      } catch (e) {}
+    }
+
+    function saveCars() {
+      safeSetLS(STORAGE_KEY_CARS, JSON.stringify(state.cars));
+    }
+
+    function loadCars() {
+      const saved = safeGetLS(STORAGE_KEY_CARS);
+      if (saved) {
+        try {
+          const parsed = JSON.parse(saved);
+          if (Array.isArray(parsed) && parsed.length > 0) {
+            state.cars = parsed;
+            return;
+          }
+        } catch (e) {}
+      }
+      state.cars = INITIAL_CARS.map(c => ({ ...c }));
+    }
+
+    // ==================== HELPERS ====================
+    function esc(str) {
+      return String(str == null ? '' : str)
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    function fmtPrice(num) {
+      const n = Number(num) || 0;
+      return '¥' + n.toLocaleString('zh-CN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    function shortSeries(s) {
+      if (!s) return '未分类';
+      if (s.includes('Premium（黑盒）')) return '黑盒 Premium';
+      if (s.includes('Standard Series')) return '红白盒 Standard';
+      if (s.includes('TPU')) return 'TPU 无限';
+      if (s.includes('TLV')) return 'TLV';
+      if (s.includes('50th')) return '50周年纪念';
+      return s;
+    }
+
+    function getColorSwatch(colorText) {
+      const t = (colorText || '').trim();
+      if (t.includes('红')) return '#ef4444';
+      if (t.includes('黄')) return '#eab308';
+      if (t.includes('蓝')) return '#3b82f6';
+      if (t.includes('白')) return '#f8fafc';
+      if (t.includes('黑')) return '#18181b';
+      if (t.includes('银') || t.includes('灰')) return '#94a3b8';
+      if (t.includes('绿')) return '#22c55e';
+      if (t.includes('橙') || t.includes('橘')) return '#f97316';
+      if (t.includes('金')) return '#f59e0b';
+      return '#6366f1';
+    }
+
+    function getStyleBadgeClass(style) {
+      if (style === '初回') return 'bg-rose-500/15 text-rose-600 dark:text-rose-400 border-rose-500/30';
+      if (style === '特别版') return 'bg-violet-500/15 text-violet-600 dark:text-violet-400 border-violet-500/30';
+      if (style === '周年纪念') return 'bg-amber-500/15 text-amber-600 dark:text-amber-400 border-amber-500/30';
+      return 'bg-slate-500/10 text-slate-600 dark:text-slate-400 border-slate-500/20';
+    }
+
+    function getBoxStyle(series) {
+      if (!series || series.includes('Premium（黑盒）')) return { cls: 'box-premium text-white', label: 'TOMICA PREMIUM', stripe: 'bg-rose-600' };
+      if (series.includes('Standard')) return { cls: 'box-standard text-slate-900', label: 'TOMICA', stripe: 'bg-rose-600' };
+      if (series.includes('TPU')) return { cls: 'box-tpu text-white', label: 'PREMIUM UNLIMITED', stripe: 'bg-indigo-500' };
+      if (series.includes('TLV')) return { cls: 'box-tlv text-amber-100', label: 'TOMICA LIMITED VINTAGE', stripe: 'bg-amber-600' };
+      if (series.includes('50th')) return { cls: 'box-50th text-amber-100', label: '50TH ANNIVERSARY', stripe: 'bg-amber-500' };
+      return { cls: 'box-premium text-white', label: 'TOMICA', stripe: 'bg-rose-600' };
+    }
+
+    function renderCardMedia(car) {
+      const imgUrl = state.images.get(car.id);
+      if (imgUrl) {
+        return `<img src="${imgUrl}" alt="${esc(car.name)}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" loading="lazy" />`;
+      }
+      const box = getBoxStyle(car.series);
+      const swatch = getColorSwatch(car.color);
+      const noLabel = car.number && car.number !== '/' ? `No.${esc(car.number)}` : 'SP';
+      return `
+        <div class="${box.cls} w-full h-full flex flex-col justify-between p-2.5 sm:p-3 relative select-none">
+          <div class="absolute top-0 inset-x-0 h-1 ${box.stripe}"></div>
+          <div class="flex items-center justify-between gap-1 pt-0.5 pr-11">
+            <span class="text-[9px] font-bold tracking-wider opacity-85 truncate">${box.label}</span>
+          </div>
+          <div class="flex items-center justify-center my-auto py-1">
+            <div class="relative flex items-center justify-center">
+              <svg viewBox="0 0 120 46" class="w-20 sm:w-24 h-auto drop-shadow" fill="none">
+                <path d="M12 31 L18 19 C22 13 30 10 42 10 L72 10 C84 10 92 14 98 20 L108 23 C112 24 114 27 114 31 L114 35 L10 35 Z" fill="${swatch}" stroke="rgba(255,255,255,0.45)" stroke-width="1.5"/>
+                <path d="M36 14 L68 14 C75 14 81 17 85 21 L30 21 Z" fill="rgba(15,23,42,0.72)"/>
+                <circle cx="31" cy="35" r="8" fill="#111827" stroke="#e2e8f0" stroke-width="2"/>
+                <circle cx="31" cy="35" r="3" fill="#94a3b8"/>
+                <circle cx="89" cy="35" r="8" fill="#111827" stroke="#e2e8f0" stroke-width="2"/>
+                <circle cx="89" cy="35" r="3" fill="#94a3b8"/>
+              </svg>
+            </div>
+          </div>
+          <div class="flex items-center justify-between gap-1 text-[10px]">
+            <span class="font-mono font-bold px-1.5 py-0.5 rounded bg-black/30 text-white shrink-0">${noLabel}</span>
+            <span class="shrink-0 opacity-65 text-[10px]">待配图</span>
+          </div>
+        </div>
+      `;
+    }
+
+    function showToast(msg, type = 'info') {
+      const wrap = document.getElementById('toast-container');
+      const el = document.createElement('div');
+      const colors = {
+        success: 'bg-emerald-600 text-white',
+        error: 'bg-rose-600 text-white',
+        info: 'bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900'
+      };
+      el.className = `pointer-events-auto px-4 py-2.5 rounded-xl shadow-lg text-xs font-medium flex items-center gap-2 animate-in ${colors[type] || colors.info}`;
+      el.textContent = msg;
+      wrap.appendChild(el);
+      setTimeout(() => { el.style.opacity = '0'; el.style.transition = 'opacity 0.25s'; setTimeout(() => el.remove(), 260); }, 2800);
+    }
+
+    function openConfirm(title, message, onConfirm) {
+      document.getElementById('confirm-title').textContent = title;
+      document.getElementById('confirm-message').textContent = message;
+      state.confirmCallback = onConfirm;
+      document.getElementById('confirm-modal').classList.remove('hidden');
+    }
+
+    // ==================== IMAGE COMPRESSION & FUZZY MATCHING ====================
+    function compressImageFile(file, maxWidth = 720, quality = 0.82) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          const img = new Image();
+          img.onload = () => {
+            let w = img.width, h = img.height;
+            if (w > maxWidth) { h = Math.round(h * (maxWidth / w)); w = maxWidth; }
+            const canvas = document.createElement('canvas');
+            canvas.width = w; canvas.height = h;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, w, h);
+            resolve(canvas.toDataURL('image/jpeg', quality));
+          };
+          img.onerror = () => resolve(e.target.result);
+          img.src = e.target.result;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function normalizeFilename(name) {
+      return (name || '')
+        .toLowerCase()
+        .replace(/\.[^.]+$/, '') // strip extension
+        .replace(/[（）()【】\[\]]/g, '')
+        .replace(/[\s_\-\/]+/g, '')
+        .replace(/toyata|toyoya/g, 'toyota')
+        .replace(/sktline/g, 'skyline')
+        .trim();
+    }
+
+    function findBestCarMatch(filename) {
+      const rawLower = filename.toLowerCase().trim();
+      // 1. Exact match on imageFile
+      let hit = state.cars.find(c => c.imageFile && c.imageFile.toLowerCase().trim() === rawLower);
+      if (hit) return hit;
+
+      // 2. Normalized match on imageFile
+      const normFile = normalizeFilename(filename);
+      if (!normFile) return null;
+      hit = state.cars.find(c => c.imageFile && normalizeFilename(c.imageFile) === normFile);
+      if (hit) return hit;
+
+      // 3. Normalized match on car name + color
+      hit = state.cars.find(c => normalizeFilename(c.name + c.color) === normFile || normalizeFilename(c.name) === normFile);
+      if (hit) return hit;
+
+      // 4. Substring containment for long filenames
+      if (normFile.length >= 6) {
+        hit = state.cars.find(c => {
+          const nImg = normalizeFilename(c.imageFile);
+          return nImg.length >= 6 && (nImg.includes(normFile) || normFile.includes(nImg));
+        });
+        if (hit) return hit;
+      }
+      return null;
+    }
+
+    async function handleBatchImages(fileList) {
+      const files = Array.from(fileList).filter(f => f.type.startsWith('image/') || /\.(png|jpe?g|webp|gif)$/i.test(f.name));
+      if (!files.length) {
+        showToast('未检测到图片文件', 'error');
+        return;
+      }
+      let matched = 0;
+      const unmatched = [];
+      showToast(`正在扫描并匹配 ${files.length} 张图片...`, 'info');
+
+      for (const file of files) {
+        const dataUrl = await compressImageFile(file);
+        const car = findBestCarMatch(file.name);
+        if (car) {
+          saveImageToDB(car.id, dataUrl);
+          matched++;
+        } else {
+          unmatched.push({ name: file.name, dataUrl });
+        }
+      }
+
+      state.unmatchedFiles = [...unmatched, ...state.unmatchedFiles].slice(0, 60);
+      const logEl = document.getElementById('batch-match-log');
+      logEl.classList.remove('hidden');
+      logEl.textContent = `本次共扫描 ${files.length} 张图片：成功自动匹配 ${matched} 台车模` + (unmatched.length ? `，另有 ${unmatched.length} 张可在下方手动绑定。` : '，全部完美匹配！');
+      showToast(`成功匹配 ${matched} 张车模图片`, 'success');
+      renderAll();
+    }
+
+    // ==================== FILTER & SORT ====================
+    function getFilteredCars() {
+      const f = state.filters;
+      const q = f.search.trim().toLowerCase();
+      let list = state.cars.filter(c => {
+        if (f.brand && c.brand !== f.brand) return false;
+        if (f.series && c.series !== f.series) return false;
+        if (f.style && c.style !== f.style) return false;
+        if (f.version && c.version !== f.version) return false;
+        if (f.photoStatus === 'has' && !state.images.has(c.id)) return false;
+        if (f.photoStatus === 'missing' && state.images.has(c.id)) return false;
+        if (q) {
+          const hay = [c.name, c.brand, c.carLine, c.chassis, c.color, c.number, c.series, c.style, c.version, c.notes, c.imageFile, c.intro].join(' ').toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      const sorters = {
+        buyDate_desc: (a, b) => (b.buyDate || '').localeCompare(a.buyDate || ''),
+        buyDate_asc: (a, b) => (a.buyDate || '9999').localeCompare(b.buyDate || '9999'),
+        price_desc: (a, b) => (Number(b.price) || 0) - (Number(a.price) || 0),
+        price_asc: (a, b) => (Number(a.price) || 0) - (Number(b.price) || 0),
+        year_desc: (a, b) => (Number(b.modelYear) || 0) - (Number(a.modelYear) || 0),
+        number_asc: (a, b) => (parseInt(a.number, 10) || 999999) - (parseInt(b.number, 10) || 999999),
+      };
+      if (sorters[f.sortBy]) {
+        list = [...list].sort(sorters[f.sortBy]);
+      }
+      return list;
+    }
+
+    // ==================== RENDERING ====================
+    function populateFilterOptions() {
+      const uniq = (fn) => [...new Set(state.cars.map(fn).filter(Boolean))];
+      const fill = (id, label, items, current) => {
+        const el = document.getElementById(id);
+        el.innerHTML = `<option value="">${label}</option>` + items.map(v => `<option value="${esc(v)}">${esc(v)}</option>`).join('');
+        el.value = current;
+      };
+      fill('filter-series', '全部系列', uniq(c => c.series), state.filters.series);
+      fill('filter-style', '全部样式', uniq(c => c.style), state.filters.style);
+      fill('filter-version', '全部版本', uniq(c => c.version), state.filters.version);
+
+      // Brand datalist for modal
+      const dl = document.getElementById('dl-brands');
+      dl.innerHTML = uniq(c => c.brand).map(b => `<option value="${esc(b)}"></option>`).join('');
+
+      // Brand chips
+      const counts = {};
+      state.cars.forEach(c => { const b = c.brand || '其他'; counts[b] = (counts[b] || 0) + 1; });
+      const sortedBrands = Object.entries(counts).sort((a, b) => b[1] - a[1]);
+      const chipWrap = document.getElementById('brand-chips-container');
+      const allActive = !state.filters.brand;
+      chipWrap.innerHTML = `
+        <button data-brand="" class="brand-chip shrink-0 px-3 py-1.5 rounded-full text-xs font-medium transition ${allActive ? 'bg-rose-600 text-white shadow-sm' : 'bg-slate-100 dark:bg-tomica-card text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700'}">
+          全部 (${state.cars.length})
+        </button>
+      ` + sortedBrands.map(([brand, cnt]) => {
+        const active = state.filters.brand === brand;
+        return `
+          <button data-brand="${esc(brand)}" class="brand-chip shrink-0 px-3 py-1.5 rounded-full text-xs font-medium transition ${active ? 'bg-rose-600 text-white shadow-sm' : 'bg-slate-100 dark:bg-tomica-card text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700'}">
+            ${esc(brand)} <span class="opacity-70">${cnt}</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function updateGlobalStats() {
+      const totalQty = state.cars.reduce((s, c) => s + (Number(c.quantity) || 1), 0);
+      const totalVal = state.cars.reduce((s, c) => s + (Number(c.price) || 0) * (Number(c.quantity) || 1), 0);
+      const avg = totalQty > 0 ? totalVal / totalQty : 0;
+      const photoCount = state.cars.filter(c => state.images.has(c.id)).length;
+
+      document.getElementById('sidebar-count').textContent = totalQty;
+      document.getElementById('sidebar-total-value').textContent = fmtPrice(totalVal);
+      document.getElementById('sidebar-sub-meta').textContent = `${totalQty} 台藏品 · 均价 ${fmtPrice(avg)}`;
+      document.getElementById('sidebar-photo-badge').textContent = `${photoCount}/${state.cars.length}`;
+      document.getElementById('mobile-header-stats').textContent = `${totalQty} 台 · ${fmtPrice(totalVal)}`;
+
+      if (photoCount > 0) {
+        document.getElementById('photo-tip-banner').classList.add('hidden');
+      }
+    }
+
+    function renderGallery() {
+      const list = getFilteredCars();
+      const filteredVal = list.reduce((s, c) => s + (Number(c.price) || 0) * (Number(c.quantity) || 1), 0);
+      const hasFilter = state.filters.search || state.filters.brand || state.filters.series || state.filters.style || state.filters.version || state.filters.photoStatus;
+
+      document.getElementById('filter-summary').textContent = `当前显示 ${list.length} / ${state.cars.length} 台车模 · 筛选合计 ${fmtPrice(filteredVal)}`;
+      const resetBtn = document.getElementById('btn-reset-filters');
+      resetBtn.classList.toggle('hidden', !hasFilter);
+      resetBtn.classList.toggle('inline-flex', Boolean(hasFilter));
+
+      // Layout toggle buttons
+      const gridBtn = document.getElementById('btn-layout-grid');
+      const tableBtn = document.getElementById('btn-layout-table');
+      const activeCls = 'bg-white dark:bg-tomica-panel text-rose-600 dark:text-rose-400 shadow-sm';
+      const idleCls = 'text-slate-500 dark:text-slate-400';
+      gridBtn.className = `px-2.5 py-1.5 rounded-lg text-xs font-medium flex items-center gap-1 transition ${state.layout === 'grid' ? activeCls : idleCls}`;
+      tableBtn.className = `px-2.5 py-1.5 rounded-lg text-xs font-medium flex items-center gap-1 transition ${state.layout === 'table' ? activeCls : idleCls}`;
+
+      const gridEl = document.getElementById('cars-grid');
+      const tableWrap = document.getElementById('cars-table-wrap');
+      const emptyEl = document.getElementById('empty-state');
+
+      if (list.length === 0) {
+        gridEl.classList.add('hidden');
+        tableWrap.classList.add('hidden');
+        emptyEl.classList.remove('hidden');
+        return;
+      }
+      emptyEl.classList.add('hidden');
+
+      if (state.layout === 'grid') {
+        gridEl.classList.remove('hidden');
+        tableWrap.classList.add('hidden');
+        gridEl.innerHTML = list.map(car => {
+          const swatch = getColorSwatch(car.color);
+          const styleBadge = car.style && car.style !== '普版'
+            ? `<span class="px-1.5 py-0.5 rounded-md text-[10px] font-semibold border ${getStyleBadgeClass(car.style)}">${esc(car.style)}</span>`
+            : '';
+          return `
+            <article data-car-id="${esc(car.id)}" class="car-card group cursor-pointer bg-white dark:bg-tomica-panel rounded-2xl border border-slate-200 dark:border-tomica-border hover:border-rose-500/60 overflow-hidden shadow-sm hover:shadow-xl hover:shadow-black/15 card-hover flex flex-col">
+              <div class="aspect-[4/3] w-full overflow-hidden relative bg-slate-900">
+                ${renderCardMedia(car)}
+                <div class="absolute top-2 right-2 flex items-center gap-1">
+                  ${car.version ? `<span class="px-1.5 py-0.5 rounded-md text-[10px] font-semibold bg-black/55 backdrop-blur-sm text-white">${esc(car.version)}</span>` : ''}
+                </div>
+              </div>
+              <div class="p-3 flex-1 flex flex-col justify-between gap-2">
+                <div>
+                  <div class="flex items-center justify-between gap-1.5 text-[11px] text-slate-500 dark:text-slate-400 mb-1">
+                    <span class="font-medium truncate">${esc(car.brand || '其他')}${car.chassis ? ' · ' + esc(car.chassis) : ''}</span>
+                    <span class="shrink-0 font-mono text-[10px] opacity-80">${esc(car.scale || '')}</span>
+                  </div>
+                  <h3 class="font-semibold text-xs sm:text-sm leading-snug line-clamp-2 text-slate-900 dark:text-slate-100 group-hover:text-rose-500 transition-colors">${esc(car.name)}</h3>
+                </div>
+                <div class="space-y-1.5 pt-1 border-t border-slate-100 dark:border-tomica-border/60">
+                  <div class="flex items-center flex-wrap gap-1">
+                    <span class="inline-flex items-center gap-1 text-[10px] text-slate-500 dark:text-slate-400 mr-auto">
+                      <span class="w-2.5 h-2.5 rounded-full border border-slate-300 dark:border-slate-600 inline-block" style="background:${swatch}"></span>
+                      ${esc(car.color || '-')}
+                    </span>
+                    ${styleBadge}
+                  </div>
+                  <div class="flex items-center justify-between">
+                    <span class="text-sm font-bold text-rose-600 dark:text-rose-400">${fmtPrice(car.price)}</span>
+                    <span class="text-[10px] text-slate-400 font-mono">${car.buyDate ? car.buyDate.slice(0, 7) : (car.modelYear || '')}</span>
+                  </div>
+                </div>
+              </div>
+            </article>
+          `;
+        }).join('');
+      } else {
+        gridEl.classList.add('hidden');
+        tableWrap.classList.remove('hidden');
+        document.getElementById('cars-table-body').innerHTML = list.map(car => {
+          const img = state.images.get(car.id);
+          const thumb = img
+            ? `<img src="${img}" class="w-12 h-9 rounded-lg object-cover border border-slate-200 dark:border-slate-700" />`
+            : `<div class="w-12 h-9 rounded-lg bg-slate-100 dark:bg-tomica-card border border-slate-200 dark:border-slate-700 flex items-center justify-center text-[10px] text-slate-400">待配图</div>`;
+          return `
+            <tr data-car-id="${esc(car.id)}" class="car-row cursor-pointer hover:bg-slate-50 dark:hover:bg-tomica-card/60 transition">
+              <td class="py-2.5 px-3">${thumb}</td>
+              <td class="py-2.5 px-3">
+                <div class="font-semibold text-slate-900 dark:text-slate-100">${esc(car.name)}</div>
+                ${car.notes ? `<div class="text-[11px] text-amber-600 dark:text-amber-400 mt-0.5">${esc(car.notes)}</div>` : ''}
+              </td>
+              <td class="py-2.5 px-3 whitespace-nowrap">
+                <div class="font-medium">${esc(car.brand)}</div>
+                <div class="text-[11px] text-slate-400">${esc(car.carLine || '')} ${esc(car.chassis || '')}</div>
+              </td>
+              <td class="py-2.5 px-3 whitespace-nowrap">
+                <div>${esc(shortSeries(car.series))}</div>
+                <span class="inline-block mt-0.5 px-1.5 py-0.5 rounded text-[10px] border ${getStyleBadgeClass(car.style)}">${esc(car.style)}</span>
+              </td>
+              <td class="py-2.5 px-3 font-mono whitespace-nowrap">${esc(car.number || '-')}</td>
+              <td class="py-2.5 px-3 whitespace-nowrap">
+                <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full inline-block border border-slate-400" style="background:${getColorSwatch(car.color)}"></span>${esc(car.color || '-')}</span>
+                <div class="text-[11px] text-slate-400">${esc(car.scale || '-')}</div>
+              </td>
+              <td class="py-2.5 px-3 whitespace-nowrap">${esc(car.version || '-')}</td>
+              <td class="py-2.5 px-3 font-mono text-xs whitespace-nowrap text-slate-500 dark:text-slate-400">${esc(car.buyDate || '-')}</td>
+              <td class="py-2.5 px-3 font-semibold text-right text-rose-600 dark:text-rose-400 whitespace-nowrap">${fmtPrice(car.price)}</td>
+              <td class="py-2.5 px-3 text-center whitespace-nowrap">
+                <button type="button" class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-rose-600 hover:text-white text-xs font-medium transition">编辑</button>
+              </td>
+            </tr>
+          `;
+        }).join('');
+      }
+    }
+
+    function renderStats() {
+      const totalQty = state.cars.reduce((s, c) => s + (Number(c.quantity) || 1), 0);
+      const totalVal = state.cars.reduce((s, c) => s + (Number(c.price) || 0) * (Number(c.quantity) || 1), 0);
+      const avg = totalQty > 0 ? totalVal / totalQty : 0;
+      const brandsSet = new Set(state.cars.map(c => c.brand).filter(Boolean));
+      const specialCount = state.cars.filter(c => c.style && c.style !== '普版').length;
+      const photoCount = state.cars.filter(c => state.images.has(c.id)).length;
+      const photoPct = state.cars.length ? Math.round((photoCount / state.cars.length) * 100) : 0;
+
+      document.getElementById('kpi-total-count').textContent = totalQty;
+      document.getElementById('kpi-brand-count').textContent = `覆盖 ${brandsSet.size} 个车厂`;
+      document.getElementById('kpi-total-spend').textContent = fmtPrice(totalVal);
+      document.getElementById('kpi-avg-price').textContent = `单台均价 ${fmtPrice(avg)}`;
+      document.getElementById('kpi-special-count').textContent = specialCount;
+      document.getElementById('kpi-special-ratio').textContent = `占总藏品 ${state.cars.length ? ((specialCount / state.cars.length) * 100).toFixed(1) : 0}%`;
+      document.getElementById('kpi-photo-progress').textContent = `${photoCount} / ${state.cars.length}`;
+      document.getElementById('kpi-photo-bar').style.width = `${photoPct}%`;
+
+      // Top 10 Value List
+      const top10 = [...state.cars].sort((a, b) => (Number(b.price) || 0) - (Number(a.price) || 0)).slice(0, 10);
+      document.getElementById('top-value-list').innerHTML = top10.map((c, idx) => `
+        <div data-car-id="${esc(c.id)}" class="top-car-item cursor-pointer flex items-center justify-between gap-2 p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-tomica-card transition">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <span class="w-5 h-5 rounded-md text-[11px] font-bold flex items-center justify-center shrink-0 ${idx < 3 ? 'bg-amber-500/20 text-amber-500' : 'bg-slate-200 dark:bg-slate-800 text-slate-500'}">${idx + 1}</span>
+            <div class="min-w-0">
+              <div class="text-xs font-semibold truncate">${esc(c.name)}</div>
+              <div class="text-[10px] text-slate-400 truncate">${esc(c.brand)} · ${esc(shortSeries(c.series))} · ${esc(c.version)}</div>
+            </div>
+          </div>
+          <span class="text-xs font-bold text-rose-500 shrink-0">${fmtPrice(c.price)}</span>
+        </div>
+      `).join('');
+
+      // Chart Colors based on theme
+      const isDark = state.theme === 'dark';
+      const tickColor = isDark ? '#94a3b8' : '#475569';
+      const gridColor = isDark ? 'rgba(148,163,184,0.1)' : 'rgba(15,23,42,0.06)';
+
+      Object.values(state.charts).forEach(ch => { if (ch) ch.destroy(); });
+
+      // 1. Brand Bar Chart
+      const brandMap = {};
+      state.cars.forEach(c => { const b = c.brand || '其他'; brandMap[b] = (brandMap[b] || 0) + (Number(c.quantity) || 1); });
+      const brandEntries = Object.entries(brandMap).sort((a, b) => b[1] - a[1]);
+      state.charts.brands = new Chart(document.getElementById('chart-brands'), {
+        type: 'bar',
+        data: {
+          labels: brandEntries.map(e => e[0]),
+          datasets: [{
+            label: '收藏数量 (台)',
+            data: brandEntries.map(e => e[1]),
+            backgroundColor: '#e11d48',
+            borderRadius: 6,
+            maxBarThickness: 30,
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: {
+            x: { ticks: { color: tickColor, font: { size: 11 } }, grid: { display: false } },
+            y: { ticks: { color: tickColor, stepSize: 5 }, grid: { color: gridColor } }
+          }
+        }
+      });
+
+      // 2. Series Doughnut
+      const seriesMap = {};
+      state.cars.forEach(c => { const s = shortSeries(c.series); seriesMap[s] = (seriesMap[s] || 0) + 1; });
+      const seriesEntries = Object.entries(seriesMap).sort((a, b) => b[1] - a[1]);
+      state.charts.series = new Chart(document.getElementById('chart-series'), {
+        type: 'doughnut',
+        data: {
+          labels: seriesEntries.map(e => e[0]),
+          datasets: [{
+            data: seriesEntries.map(e => e[1]),
+            backgroundColor: ['#e11d48', '#f59e0b', '#6366f1', '#10b981', '#0ea5e9'],
+            borderWidth: 0,
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          cutout: '62%',
+          plugins: {
+            legend: { position: 'bottom', labels: { color: tickColor, boxWidth: 10, padding: 12, font: { size: 11 } } }
+          }
+        }
+      });
+
+      // 3. Yearly Count & Spend
+      const yearQty = {}, yearVal = {};
+      state.cars.forEach(c => {
+        const y = c.buyDate ? c.buyDate.slice(0, 4) : null;
+        if (!y) return;
+        yearQty[y] = (yearQty[y] || 0) + (Number(c.quantity) || 1);
+        yearVal[y] = (yearVal[y] || 0) + (Number(c.price) || 0) * (Number(c.quantity) || 1);
+      });
+      const years = Object.keys(yearQty).sort();
+      state.charts.yearly = new Chart(document.getElementById('chart-yearly'), {
+        type: 'bar',
+        data: {
+          labels: years,
+          datasets: [
+            {
+              type: 'bar',
+              label: '购入数量 (台)',
+              data: years.map(y => yearQty[y]),
+              backgroundColor: 'rgba(99, 102, 241, 0.8)',
+              borderRadius: 6,
+              yAxisID: 'y',
+            },
+            {
+              type: 'line',
+              label: '投入金额 (¥)',
+              data: years.map(y => Math.round(yearVal[y] * 100) / 100),
+              borderColor: '#f59e0b',
+              backgroundColor: '#f59e0b',
+              tension: 0.3,
+              yAxisID: 'y1',
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { labels: { color: tickColor, font: { size: 11 } } } },
+          scales: {
+            x: { ticks: { color: tickColor }, grid: { display: false } },
+            y: { position: 'left', ticks: { color: tickColor }, grid: { color: gridColor } },
+            y1: { position: 'right', ticks: { color: '#f59e0b' }, grid: { display: false } }
+          }
+        }
+      });
+    }
+
+    function renderPhotoCenter() {
+      const total = state.cars.length;
+      const done = state.cars.filter(c => state.images.has(c.id)).length;
+      const pct = total ? Math.round((done / total) * 100) : 0;
+      document.getElementById('photo-center-summary').textContent = `已配图 ${done} 台，待配图 ${total - done} 台 (${pct}%)`;
+      document.getElementById('photo-center-bar').style.width = `${pct}%`;
+
+      // Unmatched uploaded files
+      const unSec = document.getElementById('unmatched-files-section');
+      const unList = document.getElementById('unmatched-files-list');
+      const missingCars = state.cars.filter(c => !state.images.has(c.id));
+      if (state.unmatchedFiles.length > 0) {
+        unSec.classList.remove('hidden');
+        const optionsHtml = `<option value="">-- 选择要绑定的车模 --</option>` +
+          (missingCars.length ? missingCars : state.cars).map(c => `<option value="${esc(c.id)}">${esc(c.name)} (${esc(c.color || '-')})</option>`).join('');
+        unList.innerHTML = state.unmatchedFiles.map((uf, i) => `
+          <div class="flex items-center gap-3 p-2.5 rounded-xl bg-slate-50 dark:bg-tomica-card border border-slate-200 dark:border-tomica-border">
+            <img src="${uf.dataUrl}" class="w-16 h-12 rounded-lg object-cover shrink-0" />
+            <div class="flex-1 min-w-0 space-y-1.5">
+              <div class="text-xs font-medium truncate" title="${esc(uf.name)}">${esc(uf.name)}</div>
+              <div class="flex gap-1.5">
+                <select data-unmatched-idx="${i}" class="unmatched-select flex-1 min-w-0 px-2 py-1 rounded-lg bg-white dark:bg-tomica-panel border border-slate-200 dark:border-tomica-border text-[11px] outline-none">
+                  ${optionsHtml}
+                </select>
+                <button data-bind-idx="${i}" class="btn-bind-unmatched px-2.5 py-1 rounded-lg bg-rose-600 text-white text-[11px] font-semibold shrink-0">绑定</button>
+              </div>
+            </div>
+          </div>
+        `).join('');
+      } else {
+        unSec.classList.add('hidden');
+      }
+
+      // Missing checklist
+      document.getElementById('missing-list-count').textContent = `${missingCars.length} 台`;
+      const missingWrap = document.getElementById('missing-photos-list');
+      if (missingCars.length === 0) {
+        missingWrap.innerHTML = `<div class="py-8 text-center text-xs text-emerald-500 font-medium">全部车模已完成配图！</div>`;
+      } else {
+        missingWrap.innerHTML = missingCars.map(c => `
+          <div class="py-2.5 flex items-center justify-between gap-3">
+            <div class="min-w-0">
+              <div class="text-xs font-semibold truncate">${esc(c.name)} <span class="text-slate-400 font-normal">(${esc(c.color || '-')})</span></div>
+              <div class="text-[11px] text-slate-500 dark:text-slate-400 truncate font-mono">预期文件名: ${esc(c.imageFile || '未填')}</div>
+            </div>
+            <label class="cursor-pointer shrink-0 px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-tomica-card hover:bg-rose-600 hover:text-white text-xs font-medium transition">
+              选图
+              <input type="file" accept="image/*" data-single-car-id="${esc(c.id)}" class="single-photo-upload hidden" />
+            </label>
+          </div>
+        `).join('');
+      }
+    }
+
+    function switchView(viewName) {
+      state.view = viewName;
+      ['gallery', 'stats', 'photos', 'sync'].forEach(v => {
+        document.getElementById(`view-${v}`).classList.toggle('hidden', v !== viewName);
+      });
+
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        const active = btn.dataset.nav === viewName;
+        btn.className = `nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all ${
+          active
+            ? 'bg-rose-600/10 text-rose-600 dark:text-rose-400 font-semibold'
+            : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-tomica-card'
+        }`;
+      });
+      document.querySelectorAll('.mobile-nav-btn').forEach(btn => {
+        const active = btn.dataset.nav === viewName;
+        btn.className = `mobile-nav-btn flex flex-col items-center gap-0.5 px-3 py-1 rounded-xl text-[11px] font-medium transition ${
+          active ? 'text-rose-600 dark:text-rose-400 font-semibold' : 'text-slate-500 dark:text-slate-400'
+        }`;
+      });
+
+      if (viewName === 'stats') renderStats();
+      if (viewName === 'photos') renderPhotoCenter();
+    }
+
+    function renderAll() {
+      populateFilterOptions();
+      updateGlobalStats();
+      renderGallery();
+      if (state.view === 'stats') renderStats();
+      if (state.view === 'photos') renderPhotoCenter();
+      if (window.lucide) lucide.createIcons();
+    }
+
+    // ==================== CAR MODAL (ADD / EDIT) ====================
+    function openCarModal(carId = null) {
+      state.editingId = carId;
+      state.pendingPhotoDataUrl = null;
+      state.photoRemoved = false;
+
+      const form = document.getElementById('car-form');
+      const deleteBtn = document.getElementById('btn-delete-car');
+      const removePhotoBtn = document.getElementById('btn-remove-modal-photo');
+      const preview = document.getElementById('modal-photo-preview');
+
+      if (carId) {
+        const car = state.cars.find(c => c.id === carId);
+        if (!car) return;
+        document.getElementById('modal-title').textContent = car.name;
+        document.getElementById('modal-subtitle').textContent = `${car.brand || ''} · ${shortSeries(car.series)} · No.${car.number || '-'}`;
+        deleteBtn.classList.remove('hidden');
+
+        Object.keys(car).forEach(k => {
+          if (form.elements[k]) form.elements[k].value = car[k] == null ? '' : car[k];
+        });
+
+        const existingImg = state.images.get(carId);
+        if (existingImg) {
+          preview.innerHTML = `<img src="${existingImg}" class="w-full h-full object-cover" />`;
+          removePhotoBtn.classList.remove('hidden');
+        } else {
+          preview.innerHTML = renderCardMedia(car);
+          removePhotoBtn.classList.add('hidden');
+        }
+      } else {
+        document.getElementById('modal-title').textContent = '新增车模藏品';
+        document.getElementById('modal-subtitle').textContent = '填写参数并可选上传实拍图';
+        deleteBtn.classList.add('hidden');
+        removePhotoBtn.classList.add('hidden');
+        form.reset();
+        form.elements.manufacturer.value = '多美卡（Tomica）';
+        form.elements.quantity.value = 1;
+        form.elements.buyDate.value = new Date().toISOString().slice(0, 10);
+        preview.innerHTML = `<div class="text-xs text-slate-400 text-center p-4">暂未上传图片</div>`;
+      }
+
+      document.getElementById('car-modal').classList.remove('hidden');
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function closeCarModal() {
+      document.getElementById('car-modal').classList.add('hidden');
+      state.editingId = null;
+      state.pendingPhotoDataUrl = null;
+      state.photoRemoved = false;
+    }
+
+    // ==================== CLOUD SYNC (GITHUB GIST) ====================
+    function loadSyncConfig() {
+      const raw = safeGetLS(STORAGE_KEY_SYNC);
+      if (!raw) return;
+      try {
+        const cfg = JSON.parse(raw);
+        if (cfg.token) document.getElementById('sync-gh-token').value = cfg.token;
+        if (cfg.gistId) document.getElementById('sync-gist-id').value = cfg.gistId;
+      } catch (e) {}
+    }
+
+    function saveSyncConfig() {
+      const token = document.getElementById('sync-gh-token').value.trim();
+      const gistId = document.getElementById('sync-gist-id').value.trim();
+      safeSetLS(STORAGE_KEY_SYNC, JSON.stringify({ token, gistId }));
+      return { token, gistId };
+    }
+
+    function showCloudFeedback(msg, ok = true) {
+      const el = document.getElementById('cloud-sync-feedback');
+      el.classList.remove('hidden');
+      el.className = `text-xs p-3 rounded-xl border ${ok ? 'bg-emerald-500/10 border-emerald-500/20 text-emerald-700 dark:text-emerald-300' : 'bg-rose-500/10 border-rose-500/20 text-rose-700 dark:text-rose-300'}`;
+      el.textContent = msg;
+    }
+
+    async function cloudPush() {
+      const { token, gistId } = saveSyncConfig();
+      if (!token) {
+        showCloudFeedback('请先填写 GitHub Personal Access Token（需具备 gist 权限）。', false);
+        return;
+      }
+      showCloudFeedback('正在推送至云端...', true);
+      try {
+        const payload = {
+          description: '车模收藏库 Tomica Vault 云端数据',
+          public: false,
+          files: {
+            'tomica_vault_data.json': {
+              content: JSON.stringify({ updatedAt: new Date().toISOString(), cars: state.cars }, null, 2)
+            }
+          }
+        };
+        const url = gistId ? `https://api.github.com/gists/${encodeURIComponent(gistId)}` : 'https://api.github.com/gists';
+        const method = gistId ? 'PATCH' : 'POST';
+        const res = await fetch(url, {
+          method,
+          headers: {
+            'Authorization': `Bearer ${token}`,
+            'Accept': 'application/vnd.github+json',
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify(payload)
+        });
+        if (!res.ok) {
+          const err = await res.json().catch(() => ({}));
+          throw new Error(err.message || `HTTP ${res.status}`);
+        }
+        const data = await res.json();
+        if (data.id && !gistId) {
+          document.getElementById('sync-gist-id').value = data.id;
+          saveSyncConfig();
+        }
+        document.getElementById('sync-status-dot').innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-sky-500"></span>云端已同步`;
+        showCloudFeedback(`云端推送成功！共保存 ${state.cars.length} 条车模记录。Gist ID: ${data.id}`, true);
+        showToast('已同步到云端 Gist', 'success');
+      } catch (e) {
+        showCloudFeedback(`推送失败：${e.message}。请检查 Token 权限或网络连接。`, false);
+      }
+    }
+
+    async function cloudPull() {
+      const { token, gistId } = saveSyncConfig();
+      if (!gistId) {
+        showCloudFeedback('请先填写要拉取的 Gist ID。', false);
+        return;
+      }
+      showCloudFeedback('正在从云端拉取...', true);
+      try {
+        const headers = { 'Accept': 'application/vnd.github+json' };
+        if (token) headers['Authorization'] = `Bearer ${token}`;
+        const res = await fetch(`https://api.github.com/gists/${encodeURIComponent(gistId)}`, { headers });
+        if (!res.ok) {
+          const err = await res.json().catch(() => ({}));
+          throw new Error(err.message || `HTTP ${res.status}`);
+        }
+        const data = await res.json();
+        const fileObj = data.files && (data.files['tomica_vault_data.json'] || Object.values(data.files)[0]);
+        if (!fileObj || !fileObj.content) throw new Error('Gist 中未找到有效数据文件');
+        const parsed = JSON.parse(fileObj.content);
+        const pulledCars = Array.isArray(parsed) ? parsed : parsed.cars;
+        if (!Array.isArray(pulledCars)) throw new Error('云端数据格式不正确');
+        state.cars = pulledCars;
+        saveCars();
+        renderAll();
+        document.getElementById('sync-status-dot').innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-sky-500"></span>云端已同步`;
+        showCloudFeedback(`拉取成功！已更新 ${state.cars.length} 条记录（更新时间：${parsed.updatedAt ? new Date(parsed.updatedAt).toLocaleString('zh-CN') : '刚刚'}）。`, true);
+        showToast(`已从云端同步 ${state.cars.length} 条记录`, 'success');
+      } catch (e) {
+        showCloudFeedback(`拉取失败：${e.message}`, false);
+      }
+    }
+
+    // ==================== EXPORT / IMPORT ====================
+    function downloadBlob(blob, filename) {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    function exportCSV() {
+      const cols = [
+        ['车模名称','name'],['颜色','color'],['版本','version'],['番号','number'],['数量','quantity'],
+        ['比例尺','scale'],['模型年款','modelYear'],['生产日期','prodDate'],['购买日期','buyDate'],
+        ['金额','price'],['模型图片','imageFile'],['模型厂商','manufacturer'],['模型系列','series'],
+        ['样式','style'],['车厂','brand'],['车系','carLine'],['车型','chassis'],['备注','notes'],['简介','intro']
+      ];
+      const csvEscape = (v) => {
+        const s = String(v == null ? '' : v);
+        return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+      };
+      const lines = [cols.map(c => c[0]).join(',')];
+      state.cars.forEach(car => {
+        lines.push(cols.map(c => csvEscape(car[c[1]])).join(','));
+      });
+      const blob = new Blob(['\uFEFF' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
+      downloadBlob(blob, `车模收藏库_${new Date().toISOString().slice(0,10)}.csv`);
+      showToast('已导出 Excel 兼容 CSV 文件', 'success');
+    }
+
+    function exportJSON(includeImages = false) {
+      const payload = {
+        exportedAt: new Date().toISOString(),
+        cars: state.cars,
+        images: includeImages ? Object.fromEntries(state.images.entries()) : undefined
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      downloadBlob(blob, `tomica_vault_${includeImages ? 'full_' : ''}${new Date().toISOString().slice(0,10)}.json`);
+      showToast(includeImages ? '已导出含图完整备份包' : '已导出纯数据 JSON', 'success');
+    }
+
+    // ==================== THEME ====================
+    function applyTheme(theme) {
+      state.theme = theme;
+      document.documentElement.classList.toggle('dark', theme === 'dark');
+      safeSetLS(STORAGE_KEY_THEME, theme);
+      if (state.view === 'stats') renderStats();
+    }
+
+    // ==================== EVENT BINDINGS ====================
+    function bindEvents() {
+      // Navigation
+      document.querySelectorAll('[data-nav]').forEach(btn => {
+        btn.addEventListener('click', () => switchView(btn.dataset.nav));
+      });
+      document.getElementById('btn-banner-goto-photos').addEventListener('click', () => switchView('photos'));
+      document.getElementById('btn-dismiss-banner').addEventListener('click', () => {
+        document.getElementById('photo-tip-banner').classList.add('hidden');
+      });
+
+      // Theme toggle
+      const toggleTheme = () => applyTheme(state.theme === 'dark' ? 'light' : 'dark');
+      document.getElementById('btn-theme-desktop').addEventListener('click', toggleTheme);
+      document.getElementById('btn-theme-mobile').addEventListener('click', toggleTheme);
+
+      // Search & Filters
+      const searchInput = document.getElementById('search-input');
+      const clearSearchBtn = document.getElementById('btn-clear-search');
+      searchInput.addEventListener('input', (e) => {
+        state.filters.search = e.target.value;
+        clearSearchBtn.classList.toggle('hidden', !e.target.value);
+        renderGallery();
+      });
+      clearSearchBtn.addEventListener('click', () => {
+        searchInput.value = '';
+        state.filters.search = '';
+        clearSearchBtn.classList.add('hidden');
+        renderGallery();
+      });
+
+      document.getElementById('filter-series').addEventListener('change', (e) => { state.filters.series = e.target.value; renderGallery(); });
+      document.getElementById('filter-style').addEventListener('change', (e) => { state.filters.style = e.target.value; renderGallery(); });
+      document.getElementById('filter-version').addEventListener('change', (e) => { state.filters.version = e.target.value; renderGallery(); });
+      document.getElementById('filter-photo').addEventListener('change', (e) => { state.filters.photoStatus = e.target.value; renderGallery(); });
+      document.getElementById('sort-by').addEventListener('change', (e) => { state.filters.sortBy = e.target.value; renderGallery(); });
+
+      const resetAllFilters = () => {
+        state.filters = { search: '', brand: '', series: '', style: '', version: '', photoStatus: '', sortBy: 'default' };
+        searchInput.value = '';
+        clearSearchBtn.classList.add('hidden');
+        ['filter-series', 'filter-style', 'filter-version', 'filter-photo'].forEach(id => document.getElementById(id).value = '');
+        document.getElementById('sort-by').value = 'default';
+        populateFilterOptions();
+        renderGallery();
+      };
+      document.getElementById('btn-reset-filters').addEventListener('click', resetAllFilters);
+      document.getElementById('btn-empty-reset').addEventListener('click', resetAllFilters);
+
+      // Brand Chips delegation
+      document.getElementById('brand-chips-container').addEventListener('click', (e) => {
+        const btn = e.target.closest('.brand-chip');
+        if (!btn) return;
+        state.filters.brand = btn.dataset.brand;
+        populateFilterOptions();
+        renderGallery();
+      });
+
+      // Layout toggle
+      document.getElementById('btn-layout-grid').addEventListener('click', () => { state.layout = 'grid'; renderGallery(); });
+      document.getElementById('btn-layout-table').addEventListener('click', () => { state.layout = 'table'; renderGallery(); });
+
+      // Click card or table row or top10 item -> Open Modal
+      document.getElementById('cars-grid').addEventListener('click', (e) => {
+        const card = e.target.closest('.car-card');
+        if (card) openCarModal(card.dataset.carId);
+      });
+      document.getElementById('cars-table-body').addEventListener('click', (e) => {
+        const row = e.target.closest('.car-row');
+        if (row) openCarModal(row.dataset.carId);
+      });
+      document.getElementById('top-value-list').addEventListener('click', (e) => {
+        const item = e.target.closest('.top-car-item');
+        if (item) openCarModal(item.dataset.carId);
+      });
+
+      // Add car buttons
+      document.getElementById('btn-add-desktop').addEventListener('click', () => openCarModal(null));
+      document.getElementById('btn-add-mobile-top').addEventListener('click', () => openCarModal(null));
+
+      // Modal close & photo upload
+      document.getElementById('btn-close-modal').addEventListener('click', closeCarModal);
+      document.getElementById('btn-cancel-modal').addEventListener('click', closeCarModal);
+      document.getElementById('car-modal').addEventListener('click', (e) => {
+        if (e.target.id === 'car-modal') closeCarModal();
+      });
+
+      document.getElementById('modal-photo-input').addEventListener('change', async (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const dataUrl = await compressImageFile(file);
+        state.pendingPhotoDataUrl = dataUrl;
+        state.photoRemoved = false;
+        document.getElementById('modal-photo-preview').innerHTML = `<img src="${dataUrl}" class="w-full h-full object-cover" />`;
+        document.getElementById('btn-remove-modal-photo').classList.remove('hidden');
+        const form = document.getElementById('car-form');
+        if (!form.elements.imageFile.value) form.elements.imageFile.value = file.name;
+        e.target.value = '';
+      });
+
+      document.getElementById('btn-remove-modal-photo').addEventListener('click', () => {
+        state.pendingPhotoDataUrl = null;
+        state.photoRemoved = true;
+        document.getElementById('modal-photo-preview').innerHTML = `<div class="text-xs text-slate-400 text-center p-4">图片已移除</div>`;
+        document.getElementById('btn-remove-modal-photo').classList.add('hidden');
+      });
+
+      // Save form
+      document.getElementById('car-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const fd = new FormData(e.target);
+        const obj = {
+          id: state.editingId || ('car_' + Date.now()),
+          name: (fd.get('name') || '').trim(),
+          brand: (fd.get('brand') || '').trim() || '其他',
+          carLine: (fd.get('carLine') || '').trim(),
+          chassis: (fd.get('chassis') || '').trim(),
+          color: (fd.get('color') || '').trim(),
+          series: fd.get('series') || 'Premium（黑盒）',
+          style: fd.get('style') || '普版',
+          version: fd.get('version') || '国行',
+          number: (fd.get('number') || '').trim(),
+          scale: (fd.get('scale') || '').trim(),
+          modelYear: fd.get('modelYear') ? parseInt(fd.get('modelYear'), 10) : null,
+          price: fd.get('price') ? Math.round(parseFloat(fd.get('price')) * 100) / 100 : 0,
+          quantity: fd.get('quantity') ? Math.max(1, parseInt(fd.get('quantity'), 10)) : 1,
+          buyDate: fd.get('buyDate') || '',
+          prodDate: fd.get('prodDate') || '',
+          manufacturer: (fd.get('manufacturer') || '').trim() || '多美卡（Tomica）',
+          imageFile: (fd.get('imageFile') || '').trim(),
+          notes: (fd.get('notes') || '').trim(),
+          intro: (fd.get('intro') || '').trim(),
+        };
+
+        if (state.editingId) {
+          const idx = state.cars.findIndex(c => c.id === state.editingId);
+          if (idx >= 0) state.cars[idx] = obj;
+        } else {
+          state.cars.unshift(obj);
+        }
+
+        if (state.pendingPhotoDataUrl) {
+          saveImageToDB(obj.id, state.pendingPhotoDataUrl);
+        } else if (state.photoRemoved) {
+          deleteImageFromDB(obj.id);
+        }
+
+        saveCars();
+        closeCarModal();
+        renderAll();
+        showToast(state.editingId ? '藏品信息已更新' : '已添加新车模到展柜', 'success');
+      });
+
+      // Delete car
+      document.getElementById('btn-delete-car').addEventListener('click', () => {
+        const id = state.editingId;
+        const car = state.cars.find(c => c.id === id);
+        if (!car) return;
+        openConfirm('删除车模藏品', `确定要从收藏库中删除「${car.name}」吗？此操作无法撤销。`, () => {
+          state.cars = state.cars.filter(c => c.id !== id);
+          deleteImageFromDB(id);
+          saveCars();
+          closeCarModal();
+          renderAll();
+          showToast('已删除该车模', 'info');
+        });
+      });
+
+      // Confirm modal
+      document.getElementById('btn-confirm-cancel').addEventListener('click', () => {
+        document.getElementById('confirm-modal').classList.add('hidden');
+        state.confirmCallback = null;
+      });
+      document.getElementById('btn-confirm-ok').addEventListener('click', () => {
+        document.getElementById('confirm-modal').classList.add('hidden');
+        if (state.confirmCallback) state.confirmCallback();
+        state.confirmCallback = null;
+      });
+
+      // Batch photo matching
+      document.getElementById('input-folder-match').addEventListener('change', (e) => {
+        if (e.target.files.length) handleBatchImages(e.target.files);
+        e.target.value = '';
+      });
+      document.getElementById('input-files-match').addEventListener('change', (e) => {
+        if (e.target.files.length) handleBatchImages(e.target.files);
+        e.target.value = '';
+      });
+
+      document.getElementById('btn-clear-all-photos').addEventListener('click', () => {
+        openConfirm('清空已缓存图片', '确定清空当前浏览器本地缓存的所有车模图片吗？（不影响文字表格数据）', () => {
+          clearAllImagesDB();
+          renderAll();
+          showToast('已清空本地图片缓存', 'info');
+        });
+      });
+
+      document.getElementById('btn-clear-unmatched').addEventListener('click', () => {
+        state.unmatchedFiles = [];
+        renderPhotoCenter();
+      });
+
+      // Manual bind unmatched photo
+      document.getElementById('unmatched-files-list').addEventListener('click', (e) => {
+        const btn = e.target.closest('.btn-bind-unmatched');
+        if (!btn) return;
+        const idx = parseInt(btn.dataset.bindIdx, 10);
+        const sel = document.querySelector(`.unmatched-select[data-unmatched-idx="${idx}"]`);
+        const carId = sel && sel.value;
+        if (!carId) { showToast('请先在下拉框中选择要绑定的车模', 'error'); return; }
+        const uf = state.unmatchedFiles[idx];
+        if (uf) {
+          saveImageToDB(carId, uf.dataUrl);
+          state.unmatchedFiles.splice(idx, 1);
+          renderAll();
+          showToast('手动绑定图片成功', 'success');
+        }
+      });
+
+      // Single photo upload from missing list
+      document.getElementById('missing-photos-list').addEventListener('change', async (e) => {
+        const input = e.target.closest('.single-photo-upload');
+        if (!input || !input.files || !input.files[0]) return;
+        const carId = input.dataset.singleCarId;
+        const dataUrl = await compressImageFile(input.files[0]);
+        saveImageToDB(carId, dataUrl);
+        renderAll();
+        showToast('图片已配对保存', 'success');
+      });
+
+      // Cloud sync & Export/Import
+      document.getElementById('btn-cloud-push').addEventListener('click', cloudPush);
+      document.getElementById('btn-cloud-pull').addEventListener('click', cloudPull);
+      document.getElementById('btn-copy-gist-id').addEventListener('click', () => {
+        const val = document.getElementById('sync-gist-id').value.trim();
+        if (!val) { showToast('当前没有可复制的 Gist ID', 'error'); return; }
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(val).then(() => showToast('已复制 Gist ID', 'success')).catch(() => {
+            document.getElementById('sync-gist-id').select(); document.execCommand('copy'); showToast('已复制 Gist ID', 'success');
+          });
+        } else {
+          document.getElementById('sync-gist-id').select(); document.execCommand('copy'); showToast('已复制 Gist ID', 'success');
+        }
+      });
+
+      document.getElementById('btn-export-csv').addEventListener('click', exportCSV);
+      document.getElementById('btn-export-json').addEventListener('click', () => exportJSON(false));
+      document.getElementById('btn-export-full-json').addEventListener('click', () => exportJSON(true));
+
+      document.getElementById('input-import-json').addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          try {
+            const parsed = JSON.parse(ev.target.result);
+            const importedCars = Array.isArray(parsed) ? parsed : parsed.cars;
+            if (!Array.isArray(importedCars)) throw new Error('无效的 JSON 备份格式');
+            state.cars = importedCars;
+            saveCars();
+            if (parsed.images && typeof parsed.images === 'object') {
+              Object.entries(parsed.images).forEach(([k, v]) => saveImageToDB(k, v));
+            }
+            renderAll();
+            showToast(`成功导入 ${state.cars.length} 条记录`, 'success');
+          } catch (err) {
+            showToast('导入失败：' + err.message, 'error');
+          }
+        };
+        reader.readAsText(file);
+        e.target.value = '';
+      });
+
+      document.getElementById('btn-reset-initial').addEventListener('click', () => {
+        openConfirm('重置为原始表格数据', '确定恢复到最初上传的 108 条 Excel 数据吗？当前手动新增或修改的文字记录将被覆盖。', () => {
+          state.cars = INITIAL_CARS.map(c => ({ ...c }));
+          saveCars();
+          renderAll();
+          showToast('已恢复初始 108 条车模数据', 'success');
+        });
+      });
+
+      // Keyboard shortcuts (Windows desktop)
+      document.addEventListener('keydown', (e) => {
+        const tag = (e.target && e.target.tagName) || '';
+        if (e.key === 'Escape') {
+          closeCarModal();
+          document.getElementById('confirm-modal').classList.add('hidden');
+        } else if (e.key === '/' && !['INPUT', 'TEXTAREA', 'SELECT'].includes(tag)) {
+          e.preventDefault();
+          switchView('gallery');
+          searchInput.focus();
+        }
+      });
+    }
+
+    // ==================== BOOTSTRAP ====================
+    async function init() {
+      const savedTheme = safeGetLS(STORAGE_KEY_THEME) || 'dark';
+      applyTheme(savedTheme);
+      loadCars();
+      loadSyncConfig();
+      await loadAllImagesFromDB();
+      bindEvents();
+      switchView('gallery');
+      renderAll();
+    }
+
+    window.addEventListener('DOMContentLoaded', init);
+  </script>
+</body>
+</html>
