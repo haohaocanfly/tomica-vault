@@ -598,164 +598,275 @@
   </nav>
 
   <!-- ==================== CAR DETAIL & EDIT MODAL ==================== -->
-  <div id="car-modal" class="hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/65 backdrop-blur-sm p-0 sm:p-4">
-    <div class="bg-white dark:bg-tomica-panel w-full sm:max-w-2xl max-h-[92vh] rounded-t-3xl sm:rounded-2xl border border-slate-200 dark:border-tomica-border shadow-2xl flex flex-col overflow-hidden animate-in">
+  <div id="car-modal" class="hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/70 backdrop-blur-sm p-0 sm:p-4">
+    <div class="bg-slate-50 dark:bg-[#0d0f14] w-full sm:max-w-2xl max-h-[94vh] rounded-t-3xl sm:rounded-2xl border border-slate-200 dark:border-tomica-border shadow-2xl flex flex-col overflow-hidden animate-in">
       <!-- Modal Header -->
-      <div class="px-5 py-4 border-b border-slate-200 dark:border-tomica-border flex items-center justify-between gap-3 shrink-0">
-        <div class="min-w-0">
-          <h3 id="modal-title" class="font-bold text-base truncate">编辑车模</h3>
-          <p id="modal-subtitle" class="text-xs text-slate-500 dark:text-slate-400 truncate"></p>
-        </div>
-        <button id="btn-close-modal" class="p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500 transition">
+      <div class="px-5 py-4 bg-white dark:bg-tomica-panel border-b border-slate-200 dark:border-tomica-border flex items-center justify-between gap-3 shrink-0">
+        <button id="btn-close-modal" type="button" class="p-1.5 -ml-1.5 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500 transition">
           <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+        <div class="text-center min-w-0 flex-1">
+          <h3 id="modal-title" class="font-bold text-base truncate">添加收藏品</h3>
+          <p id="modal-subtitle" class="text-[11px] text-slate-500 dark:text-slate-400 truncate"></p>
+        </div>
+        <button type="button" id="btn-delete-car" class="hidden px-2.5 py-1.5 rounded-lg text-rose-500 hover:bg-rose-500/10 text-xs font-semibold transition shrink-0">
+          删除
         </button>
       </div>
 
-      <!-- Modal Body -->
-      <form id="car-form" class="flex-1 overflow-y-auto p-5 space-y-4">
-        <!-- Multi-Photo Gallery (Up to 5 Photos) -->
-        <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-tomica-card border border-slate-200 dark:border-tomica-border space-y-3">
-          <div class="flex items-center justify-between gap-2">
+      <!-- Modal Body (Grouped Sections matching reference screenshot) -->
+      <form id="car-form" class="flex-1 overflow-y-auto p-4 sm:p-5 space-y-5">
+
+        <!-- 1. 基本信息 -->
+        <div class="space-y-2">
+          <div class="text-xs font-semibold text-slate-500 dark:text-slate-400 px-1">基本信息</div>
+          <div class="bg-white dark:bg-tomica-panel rounded-2xl p-4 border border-slate-200 dark:border-tomica-border space-y-3.5">
             <div>
-              <div class="text-xs font-semibold text-slate-700 dark:text-slate-200">车模多角度图集 <span id="modal-photo-counter" class="text-rose-500 font-mono">(0/5)</span></div>
-              <p class="text-[11px] text-slate-500 dark:text-slate-400">每台车模最多上传 5 张图片，第 1 张为展柜封面。</p>
+              <label class="block text-[11px] font-medium text-slate-500 dark:text-slate-400 mb-1">模型类别</label>
+              <select name="category" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-tomica-card border border-slate-200 dark:border-tomica-border text-sm outline-none focus:border-rose-500">
+                <option value="模型车">模型车</option>
+                <option value="套装/礼盒">套装/礼盒</option>
+                <option value="场景/配件">场景/配件</option>
+                <option value="其他">其他</option>
+              </select>
             </div>
-            <label id="modal-photo-upload-btn" class="cursor-pointer inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-500 text-white text-xs font-semibold transition shrink-0">
+            <div>
+              <label class="block text-[11px] font-medium text-slate-500 dark:text-slate-400 mb-1">模型名称 *</label>
+              <input name="name" required type="text" placeholder="输入模型名称，例如：F40 / Honda CIVIC TYPE R (EK9)" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-tomica-card border border-slate-200 dark:border-tomica-border text-sm outline-none focus:border-rose-500" />
+            </div>
+            <div class="flex items-center justify-between px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-tomica-card border border-slate-200 dark:border-tomica-border">
+              <span class="text-sm text-slate-700 dark:text-slate-200">数量</span>
+              <div class="flex items-center gap-3">
+                <button type="button" id="btn-qty-minus" class="w-7 h-7 rounded-lg bg-white dark:bg-tomica-panel border border-slate-200 dark:border-tomica-border flex items-center justify-center text-slate-600 dark:text-slate-300 hover:border-rose-500 transition">−</button>
+                <input name="quantity" id="input-qty" type="number" min="1" value="1" class="w-12 text-center bg-transparent text-sm font-semibold outline-none" />
+                <button type="button" id="btn-qty-plus" class="w-7 h-7 rounded-lg bg-white dark:bg-tomica-panel border border-slate-200 dark:border-tomica-border flex items-center justify-center text-slate-600 dark:text-slate-300 hover:border-rose-500 transition">+</button>
+              </div>
+            </div>
+            <label class="flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-tomica-card border border-slate-200 dark:border-tomica-border cursor-pointer select-none">
+              <span class="flex items-center gap-2 text-sm text-slate-700 dark:text-slate-200">
+                <i data-lucide="heart" class="w-4 h-4 text-rose-500"></i>加入愿望清单
+              </span>
+              <input name="wishlist" type="checkbox" class="sr-only peer" />
+              <div class="w-10 h-5 bg-slate-300 dark:bg-slate-700 peer-checked:bg-rose-600 rounded-full relative transition after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:w-4 after:h-4 after:bg-white after:rounded-full after:transition-all peer-checked:after:translate-x-5"></div>
+            </label>
+          </div>
+        </div>
+
+        <!-- 2. 图片（最多添加五张） -->
+        <div class="space-y-2">
+          <div class="flex items-center justify-between px-1">
+            <span class="text-xs font-semibold text-slate-500 dark:text-slate-400">图片（最多添加五张） <span id="modal-photo-counter" class="text-rose-500 font-mono">(0/5)</span></span>
+            <label id="modal-photo-upload-btn" class="cursor-pointer inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-rose-600 hover:bg-rose-500 text-white text-[11px] font-semibold transition">
               <i data-lucide="image-plus" class="w-3.5 h-3.5"></i>添加图片
               <input id="modal-photo-input" type="file" accept="image/*" multiple class="hidden" />
             </label>
           </div>
-
-          <!-- Active Large Preview -->
-          <div class="relative w-full aspect-[16/10] max-h-60 rounded-xl overflow-hidden bg-slate-200 dark:bg-slate-900 flex items-center justify-center">
-            <div id="modal-photo-preview" class="w-full h-full flex items-center justify-center"></div>
-            <button type="button" id="btn-photo-prev" class="hidden absolute left-2 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-black/55 hover:bg-black/75 text-white flex items-center justify-center backdrop-blur-sm transition">
-              <i data-lucide="chevron-left" class="w-4 h-4"></i>
-            </button>
-            <button type="button" id="btn-photo-next" class="hidden absolute right-2 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-black/55 hover:bg-black/75 text-white flex items-center justify-center backdrop-blur-sm transition">
-              <i data-lucide="chevron-right" class="w-4 h-4"></i>
-            </button>
-            <div id="modal-photo-actions" class="hidden absolute bottom-2 right-2 flex items-center gap-1.5">
-              <button type="button" id="btn-set-cover-photo" class="px-2.5 py-1 rounded-lg bg-black/65 hover:bg-amber-500 text-white text-[11px] font-medium backdrop-blur-sm transition">设为封面</button>
-              <button type="button" id="btn-remove-modal-photo" class="px-2.5 py-1 rounded-lg bg-black/65 hover:bg-rose-600 text-white text-[11px] font-medium backdrop-blur-sm transition">删除此图</button>
+          <div class="bg-white dark:bg-tomica-panel rounded-2xl p-3.5 border border-slate-200 dark:border-tomica-border space-y-3">
+            <!-- Active Large Preview (Click for Fullscreen) -->
+            <div class="relative w-full aspect-[16/10] max-h-60 rounded-xl overflow-hidden bg-slate-200 dark:bg-slate-900 flex items-center justify-center group">
+              <div id="modal-photo-preview" class="w-full h-full flex items-center justify-center"></div>
+              <button type="button" id="btn-photo-prev" class="hidden absolute left-2 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-black/55 hover:bg-black/75 text-white flex items-center justify-center backdrop-blur-sm transition z-10">
+                <i data-lucide="chevron-left" class="w-4 h-4"></i>
+              </button>
+              <button type="button" id="btn-photo-next" class="hidden absolute right-2 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-black/55 hover:bg-black/75 text-white flex items-center justify-center backdrop-blur-sm transition z-10">
+                <i data-lucide="chevron-right" class="w-4 h-4"></i>
+              </button>
+              <button type="button" id="btn-photo-fullscreen" title="全屏查看" class="hidden absolute top-2 right-2 px-2.5 py-1 rounded-lg bg-black/60 hover:bg-black/80 text-white text-[11px] font-medium backdrop-blur-sm flex items-center gap-1 transition z-10">
+                <i data-lucide="maximize-2" class="w-3.5 h-3.5"></i>全屏
+              </button>
+              <div id="modal-photo-actions" class="hidden absolute bottom-2 right-2 flex items-center gap-1.5 z-10">
+                <button type="button" id="btn-set-cover-photo" class="px-2.5 py-1 rounded-lg bg-black/65 hover:bg-amber-500 text-white text-[11px] font-medium backdrop-blur-sm transition">设为封面</button>
+                <button type="button" id="btn-remove-modal-photo" class="px-2.5 py-1 rounded-lg bg-black/65 hover:bg-rose-600 text-white text-[11px] font-medium backdrop-blur-sm transition">删除此图</button>
+              </div>
             </div>
+            <!-- 5-Slot Thumbnail Strip -->
+            <div id="modal-photo-thumbs" class="grid grid-cols-5 gap-2"></div>
           </div>
-
-          <!-- 5-Slot Thumbnail Strip -->
-          <div id="modal-photo-thumbs" class="grid grid-cols-5 gap-2"></div>
         </div>
 
-        <!-- Form Fields Grid -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-          <div class="sm:col-span-2">
-            <label class="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">车模名称 *</label>
-            <input name="name" required type="text" placeholder="例如：F40 / Honda CIVIC TYPE R (EK9)" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-tomica-card border border-slate-200 dark:border-tomica-border text-sm outline-none focus:border-rose-500" />
+        <!-- 3. 车辆信息 -->
+        <div class="space-y-2">
+          <div class="text-xs font-semibold text-slate-500 dark:text-slate-400 px-1">车辆信息</div>
+          <div class="bg-white dark:bg-tomica-panel rounded-2xl p-4 border border-slate-200 dark:border-tomica-border space-y-3.5">
+            <!-- 模型品牌 (联动模型子系列) -->
+            <div>
+              <label class="block text-[11px] font-medium text-slate-500 dark:text-slate-400 mb-1">模型品牌（选择或输入品牌后解锁对应子系列）</label>
+              <input name="manufacturer" id="input-manufacturer" list="dl-manufacturers" type="text" placeholder="选择或输入品牌，如 Tomica / MINI GT / Hot Wheels / INNO64" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-tomica-card border border-slate-200 dark:border-tomica-border text-sm outline-none focus:border-rose-500" />
+            </div>
+
+            <!-- 动态模型子系列 -->
+            <div>
+              <label id="label-series-dynamic" class="block text-[11px] font-medium text-slate-500 dark:text-slate-400 mb-1">模型子系列</label>
+              <select name="series" id="select-series-dynamic" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-tomica-card border border-slate-200 dark:border-tomica-border text-sm outline-none focus:border-rose-500 disabled:opacity-50 disabled:cursor-not-allowed"></select>
+              <input id="input-series-custom" type="text" placeholder="输入自定义系列名称..." class="hidden mt-2 w-full px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-tomica-card border border-slate-200 dark:border-tomica-border text-sm outline-none focus:border-rose-500" />
+            </div>
+
+            <!-- 比例尺 -->
+            <div>
+              <label class="block text-[11px] font-medium text-slate-500 dark:text-slate-400 mb-1">比例尺</label>
+              <input name="scale" list="dl-scales" type="text" placeholder="请选择或输入，如 1:64 / 1:60 / 1:43" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-tomica-card border border-slate-200 dark:border-tomica-border text-sm outline-none focus:border-rose-500" />
+            </div>
+
+            <!-- 车厂 / 车系 / 车型世代 / 年份 -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-[11px] font-medium text-slate-500 dark:text-slate-400 mb-1">车厂</label>
+                <input name="brand" list="dl-brands" type="text" placeholder="丰田 / 日产 / 法拉利" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-tomica-card border border-slate-200 dark:border-tomica-border text-sm outline-none focus:border-rose-500" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-medium text-slate-500 dark:text-slate-400 mb-1">车系</label>
+                <input name="carLine" type="text" placeholder="Corolla / SKYLINE / F40" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-tomica-card border border-slate-200 dark:border-tomica-border text-sm outline-none focus:border-rose-500" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-medium text-slate-500 dark:text-slate-400 mb-1">车型/世代</label>
+                <input name="chassis" type="text" placeholder="AE86 / BNR32 / F120 AB" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-tomica-card border border-slate-200 dark:border-tomica-border text-sm outline-none focus:border-rose-500" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-medium text-slate-500 dark:text-slate-400 mb-1">年份</label>
+                <input name="modelYear" type="number" placeholder="2024" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-tomica-card border border-slate-200 dark:border-tomica-border text-sm outline-none focus:border-rose-500" />
+              </div>
+            </div>
+
+            <!-- 改装厂 / 车色 -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-[11px] font-medium text-slate-500 dark:text-slate-400 mb-1">改装厂</label>
+                <input name="tuner" list="dl-tuners" type="text" placeholder="原厂 / Liberty Walk / RWB / NISMO" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-tomica-card border border-slate-200 dark:border-tomica-border text-sm outline-none focus:border-rose-500" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-medium text-slate-500 dark:text-slate-400 mb-1">车色</label>
+                <input name="color" type="text" placeholder="红 / 白 / 蓝/金" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-tomica-card border border-slate-200 dark:border-tomica-border text-sm outline-none focus:border-rose-500" />
+              </div>
+            </div>
+
+            <!-- 赛车涂装开关 -->
+            <label class="flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-tomica-card border border-slate-200 dark:border-tomica-border cursor-pointer select-none">
+              <span class="text-sm text-slate-700 dark:text-slate-200">赛车涂装</span>
+              <input name="racingLivery" type="checkbox" class="sr-only peer" />
+              <div class="w-10 h-5 bg-slate-300 dark:bg-slate-700 peer-checked:bg-rose-600 rounded-full relative transition after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:w-4 after:h-4 after:bg-white after:rounded-full after:transition-all peer-checked:after:translate-x-5"></div>
+            </label>
+
+            <!-- 材质 / 模型编号 -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-[11px] font-medium text-slate-500 dark:text-slate-400 mb-1">材质</label>
+                <select name="material" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-tomica-card border border-slate-200 dark:border-tomica-border text-sm outline-none focus:border-rose-500">
+                  <option value="合金 (Diecast)">合金 (Diecast)</option>
+                  <option value="树脂 (Resin)">树脂 (Resin)</option>
+                  <option value="复合材质 (Composite)">复合材质 (Composite)</option>
+                  <option value="塑料/ABS">塑料/ABS</option>
+                  <option value="其他">其他</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-[11px] font-medium text-slate-500 dark:text-slate-400 mb-1">模型编号（番号）</label>
+                <input name="number" type="text" placeholder="例如：31 / 40 / SP" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-tomica-card border border-slate-200 dark:border-tomica-border text-sm outline-none focus:border-rose-500" />
+              </div>
+            </div>
+
+            <!-- 样式 / 版本（保留原表格字段） -->
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-[11px] font-medium text-slate-500 dark:text-slate-400 mb-1">样式</label>
+                <select name="style" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-tomica-card border border-slate-200 dark:border-tomica-border text-sm outline-none focus:border-rose-500">
+                  <option value="普版">普版</option>
+                  <option value="初回">初回</option>
+                  <option value="特别版">特别版</option>
+                  <option value="周年纪念">周年纪念</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-[11px] font-medium text-slate-500 dark:text-slate-400 mb-1">发行版本</label>
+                <select name="version" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-tomica-card border border-slate-200 dark:border-tomica-border text-sm outline-none focus:border-rose-500">
+                  <option value="国行">国行</option>
+                  <option value="日版">日版</option>
+                  <option value="港行">港行</option>
+                  <option value="美版/海外版">美版/海外版</option>
+                </select>
+              </div>
+            </div>
           </div>
-          <div>
-            <label class="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">车厂</label>
-            <input name="brand" list="dl-brands" type="text" placeholder="丰田 / 日产 / 法拉利" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-tomica-card border border-slate-200 dark:border-tomica-border text-sm outline-none focus:border-rose-500" />
+        </div>
+
+        <!-- 4. 购买信息 -->
+        <div class="space-y-2">
+          <div class="text-xs font-semibold text-slate-500 dark:text-slate-400 px-1">购买信息</div>
+          <div class="bg-white dark:bg-tomica-panel rounded-2xl p-4 border border-slate-200 dark:border-tomica-border space-y-3.5">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-[11px] font-medium text-slate-500 dark:text-slate-400 mb-1">购买金额 (¥)</label>
+                <input name="price" type="number" step="0.01" placeholder="39.00" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-tomica-card border border-slate-200 dark:border-tomica-border text-sm outline-none focus:border-rose-500" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-medium text-slate-500 dark:text-slate-400 mb-1">原始开价金额 (¥)</label>
+                <input name="originalPrice" type="number" step="0.01" placeholder="可选：发售价/原价" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-tomica-card border border-slate-200 dark:border-tomica-border text-sm outline-none focus:border-rose-500" />
+              </div>
+            </div>
+            <div>
+              <label class="block text-[11px] font-medium text-slate-500 dark:text-slate-400 mb-1">购买商店</label>
+              <input name="shop" type="text" placeholder="淘宝 / 闲鱼 / 亚马逊 / 实体店" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-tomica-card border border-slate-200 dark:border-tomica-border text-sm outline-none focus:border-rose-500" />
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-[11px] font-medium text-slate-500 dark:text-slate-400 mb-1">购买日期</label>
+                <input name="buyDate" type="date" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-tomica-card border border-slate-200 dark:border-tomica-border text-sm outline-none focus:border-rose-500" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-medium text-slate-500 dark:text-slate-400 mb-1">生产日期</label>
+                <input name="prodDate" type="date" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-tomica-card border border-slate-200 dark:border-tomica-border text-sm outline-none focus:border-rose-500" />
+              </div>
+            </div>
+            <div>
+              <label class="block text-[11px] font-medium text-slate-500 dark:text-slate-400 mb-1">关联图片文件名（用于自动匹配本地图库）</label>
+              <input name="imageFile" type="text" placeholder="例如：F40（红）.png" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-tomica-card border border-slate-200 dark:border-tomica-border text-sm outline-none focus:border-rose-500" />
+            </div>
           </div>
-          <div>
-            <label class="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">车系</label>
-            <input name="carLine" type="text" placeholder="Corolla / SKYLINE / F40" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-tomica-card border border-slate-200 dark:border-tomica-border text-sm outline-none focus:border-rose-500" />
-          </div>
-          <div>
-            <label class="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">车型 / 底盘代号</label>
-            <input name="chassis" type="text" placeholder="AE86 / BNR32 / F120 AB" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-tomica-card border border-slate-200 dark:border-tomica-border text-sm outline-none focus:border-rose-500" />
-          </div>
-          <div>
-            <label class="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">颜色</label>
-            <input name="color" type="text" placeholder="红 / 白 / 蓝/金" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-tomica-card border border-slate-200 dark:border-tomica-border text-sm outline-none focus:border-rose-500" />
-          </div>
-          <div>
-            <label class="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">模型系列</label>
-            <select name="series" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-tomica-card border border-slate-200 dark:border-tomica-border text-sm outline-none focus:border-rose-500">
-              <option value="Premium（黑盒）">Premium（黑盒）</option>
-              <option value="Standard Series（红白盒）">Standard Series（红白盒）</option>
-              <option value="Tomica Premium Unlimited - TPU（多美卡旗舰版无限）">Tomica Premium Unlimited - TPU</option>
-              <option value="TLV">TLV</option>
-              <option value="50th Anniversary">50th Anniversary</option>
-            </select>
-          </div>
-          <div>
-            <label class="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">样式</label>
-            <select name="style" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-tomica-card border border-slate-200 dark:border-tomica-border text-sm outline-none focus:border-rose-500">
-              <option value="普版">普版</option>
-              <option value="初回">初回</option>
-              <option value="特别版">特别版</option>
-              <option value="周年纪念">周年纪念</option>
-            </select>
-          </div>
-          <div>
-            <label class="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">版本</label>
-            <select name="version" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-tomica-card border border-slate-200 dark:border-tomica-border text-sm outline-none focus:border-rose-500">
-              <option value="国行">国行</option>
-              <option value="日版">日版</option>
-              <option value="港行">港行</option>
-            </select>
-          </div>
-          <div>
-            <label class="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">番号</label>
-            <input name="number" type="text" placeholder="例如：31 / 40 / SP" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-tomica-card border border-slate-200 dark:border-tomica-border text-sm outline-none focus:border-rose-500" />
-          </div>
-          <div>
-            <label class="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">比例尺</label>
-            <input name="scale" type="text" placeholder="1:60 / 1:62 / 1:64" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-tomica-card border border-slate-200 dark:border-tomica-border text-sm outline-none focus:border-rose-500" />
-          </div>
-          <div>
-            <label class="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">模型年款</label>
-            <input name="modelYear" type="number" placeholder="2024" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-tomica-card border border-slate-200 dark:border-tomica-border text-sm outline-none focus:border-rose-500" />
-          </div>
-          <div>
-            <label class="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">金额 (¥)</label>
-            <input name="price" type="number" step="0.01" placeholder="39.00" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-tomica-card border border-slate-200 dark:border-tomica-border text-sm outline-none focus:border-rose-500" />
-          </div>
-          <div>
-            <label class="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">数量</label>
-            <input name="quantity" type="number" min="1" value="1" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-tomica-card border border-slate-200 dark:border-tomica-border text-sm outline-none focus:border-rose-500" />
-          </div>
-          <div>
-            <label class="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">购买日期</label>
-            <input name="buyDate" type="date" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-tomica-card border border-slate-200 dark:border-tomica-border text-sm outline-none focus:border-rose-500" />
-          </div>
-          <div>
-            <label class="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">生产日期</label>
-            <input name="prodDate" type="date" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-tomica-card border border-slate-200 dark:border-tomica-border text-sm outline-none focus:border-rose-500" />
-          </div>
-          <div>
-            <label class="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">模型厂商</label>
-            <input name="manufacturer" type="text" value="多美卡（Tomica）" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-tomica-card border border-slate-200 dark:border-tomica-border text-sm outline-none focus:border-rose-500" />
-          </div>
-          <div>
-            <label class="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">关联图片文件名（用于自动匹配）</label>
-            <input name="imageFile" type="text" placeholder="例如：F40（红）.png" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-tomica-card border border-slate-200 dark:border-tomica-border text-sm outline-none focus:border-rose-500" />
-          </div>
-          <div class="sm:col-span-2">
-            <label class="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">备注</label>
-            <input name="notes" type="text" placeholder="例如：限定版 / 无限定款（金）" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-tomica-card border border-slate-200 dark:border-tomica-border text-sm outline-none focus:border-rose-500" />
-          </div>
-          <div class="sm:col-span-2">
-            <label class="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">简介</label>
-            <textarea name="intro" rows="2" placeholder="可选：记录车模背景故事、入手渠道或品相细节..." class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-tomica-card border border-slate-200 dark:border-tomica-border text-sm outline-none focus:border-rose-500 resize-none"></textarea>
+        </div>
+
+        <!-- 5. 备注 -->
+        <div class="space-y-2">
+          <div class="text-xs font-semibold text-slate-500 dark:text-slate-400 px-1">备注</div>
+          <div class="bg-white dark:bg-tomica-panel rounded-2xl p-4 border border-slate-200 dark:border-tomica-border">
+            <textarea name="notes" rows="3" placeholder="输入备注、品相细节或入手故事..." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-tomica-card border border-slate-200 dark:border-tomica-border text-sm outline-none focus:border-rose-500 resize-none"></textarea>
           </div>
         </div>
       </form>
 
       <!-- Modal Footer -->
-      <div class="px-5 py-3.5 border-t border-slate-200 dark:border-tomica-border flex items-center justify-between gap-2 shrink-0 bg-slate-50/80 dark:bg-tomica-card/50">
-        <button type="button" id="btn-delete-car" class="hidden px-3.5 py-2 rounded-xl text-rose-500 hover:bg-rose-500/10 text-xs sm:text-sm font-medium transition">
-          删除此藏品
+      <div class="px-5 py-3.5 bg-white dark:bg-tomica-panel border-t border-slate-200 dark:border-tomica-border flex items-center gap-2.5 shrink-0">
+        <button type="button" id="btn-cancel-modal" class="px-4 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-sm font-medium hover:bg-slate-200 dark:hover:bg-slate-700 transition">
+          取消
         </button>
-        <div class="flex items-center gap-2 ml-auto">
-          <button type="button" id="btn-cancel-modal" class="px-4 py-2 rounded-xl bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-xs sm:text-sm font-medium hover:bg-slate-300 dark:hover:bg-slate-700 transition">
-            取消
-          </button>
-          <button type="submit" form="car-form" class="px-5 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs sm:text-sm font-semibold shadow-md shadow-rose-600/20 transition">
-            保存更改
-          </button>
-        </div>
+        <button type="submit" form="car-form" class="flex-1 py-2.5 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 hover:opacity-90 text-sm font-bold shadow-md transition">
+          保存收藏品
+        </button>
       </div>
     </div>
+  </div>
+
+  <!-- ==================== FULLSCREEN PHOTO LIGHTBOX ==================== -->
+  <div id="photo-lightbox" class="hidden fixed inset-0 z-[80] bg-black/95 backdrop-blur-md flex flex-col justify-between select-none animate-in">
+    <div class="px-4 py-3 flex items-center justify-between text-white">
+      <div class="min-w-0">
+        <div id="lightbox-title" class="text-sm font-semibold truncate"></div>
+        <div id="lightbox-counter" class="text-xs text-slate-400 font-mono">1 / 1</div>
+      </div>
+      <button id="btn-close-lightbox" type="button" class="p-2 rounded-full bg-white/10 hover:bg-white/20 text-white transition">
+        <i data-lucide="x" class="w-5 h-5"></i>
+      </button>
+    </div>
+
+    <div id="lightbox-stage" class="flex-1 relative flex items-center justify-center p-3 overflow-hidden">
+      <button id="btn-lightbox-prev" type="button" class="hidden absolute left-3 sm:left-5 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-white/15 hover:bg-white/30 text-white flex items-center justify-center backdrop-blur-sm transition z-10">
+        <i data-lucide="chevron-left" class="w-6 h-6"></i>
+      </button>
+      <img id="lightbox-img" src="" alt="" class="max-w-full max-h-[78vh] object-contain rounded-lg shadow-2xl transition-all duration-200" />
+      <button id="btn-lightbox-next" type="button" class="hidden absolute right-3 sm:right-5 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-white/15 hover:bg-white/30 text-white flex items-center justify-center backdrop-blur-sm transition z-10">
+        <i data-lucide="chevron-right" class="w-6 h-6"></i>
+      </button>
+    </div>
+
+    <div id="lightbox-thumbs" class="px-4 py-3 flex items-center justify-center gap-2 overflow-x-auto no-scrollbar"></div>
   </div>
 
   <!-- ==================== IN-PAGE CONFIRM MODAL ==================== -->
@@ -839,6 +950,49 @@
   <div id="toast-container" class="fixed top-4 right-4 z-[70] space-y-2 pointer-events-none max-w-xs w-full"></div>
 
   <datalist id="dl-brands"></datalist>
+  <datalist id="dl-manufacturers">
+    <option value="多美卡（Tomica）"></option>
+    <option value="Tomica"></option>
+    <option value="Hot Wheels（风火轮）"></option>
+    <option value="MINI GT"></option>
+    <option value="INNO64"></option>
+    <option value="Tarmac Works"></option>
+    <option value="Kyosho（京商）"></option>
+    <option value="AUTOart（奥托）"></option>
+    <option value="Pop Race"></option>
+    <option value="拓意（XCARTOYS）"></option>
+    <option value="微影（Tiny）"></option>
+    <option value="Bburago（比美高）"></option>
+    <option value="Spark"></option>
+    <option value="LCD Models"></option>
+    <option value="Majorette（美捷轮）"></option>
+  </datalist>
+  <datalist id="dl-scales">
+    <option value="1:64"></option>
+    <option value="1:62"></option>
+    <option value="1:61"></option>
+    <option value="1:60"></option>
+    <option value="1:58"></option>
+    <option value="1:57"></option>
+    <option value="1:55"></option>
+    <option value="1:43"></option>
+    <option value="1:32"></option>
+    <option value="1:24"></option>
+    <option value="1:18"></option>
+  </datalist>
+  <datalist id="dl-tuners">
+    <option value="原厂"></option>
+    <option value="Liberty Walk (LBWK)"></option>
+    <option value="Rocket Bunny / Pandem"></option>
+    <option value="RWB (RAUH-Welt Begriff)"></option>
+    <option value="NISMO"></option>
+    <option value="MUGEN / Spoon"></option>
+    <option value="TRD / Gazoo Racing"></option>
+    <option value="STI"></option>
+    <option value="Top Secret"></option>
+    <option value="Mansory / Brabus"></option>
+    <option value="AMG"></option>
+  </datalist>
 
   <script>
     // ==================== INITIAL GROUNDED DATA (108 CARS FROM EXCEL) ====================
@@ -858,6 +1012,160 @@
       { id: 'grid', name: '蓝图网格', cls: 'wall-grid', previewStyle: 'background-color:#0c1424;background-image:linear-gradient(rgba(56,189,248,0.28) 1px,transparent 1px),linear-gradient(90deg,rgba(56,189,248,0.28) 1px,transparent 1px);background-size:12px 12px' },
       { id: 'track', name: '红黑赛道', cls: 'wall-track', previewStyle: 'background:linear-gradient(135deg,#4c0519,#0d111a 55%,#451a03)' },
       { id: 'wood', name: '胡桃木展柜', cls: 'wall-wood', previewStyle: 'background:repeating-linear-gradient(90deg,#271a12 0,#382519 10px,#21150e 20px)' },
+    ];
+
+    const BRAND_SERIES_CATALOG = [
+      {
+        keys: ['tomica', '多美卡'],
+        label: 'Tomica 子系列',
+        series: [
+          'Premium（黑盒）',
+          'Standard Series（红白盒）',
+          'Tomica Premium Unlimited - TPU（多美卡旗舰版无限）',
+          'TLV',
+          '50th Anniversary',
+          'Dream Tomica',
+          'Tomica Limited',
+          'Tomica Event Model（会场限定）'
+        ]
+      },
+      {
+        keys: ['hot wheels', 'hotwheels', '风火轮'],
+        label: 'Hot Wheels 子系列',
+        series: [
+          'Mainline（普卡）',
+          'Car Culture（汽车文化金标）',
+          'Boulevard（大道系列）',
+          'RLC（红线俱乐部）',
+          'Fast & Furious（速度与激情）',
+          'Team Transport（运输车套装）',
+          'Elite 64',
+          'Super Treasure Hunt（STH 超级寻宝）'
+        ]
+      },
+      {
+        keys: ['mini gt', 'minigt'],
+        label: 'MINI GT 子系列',
+        series: [
+          'Standard（常规盒装）',
+          'Kaido House（街道屋）',
+          'LBWK（自由步行者）',
+          'IMSA / Motorsport（赛车系列）',
+          'Mijo Exclusives（限定吸塑）',
+          'Chase（隐藏色）'
+        ]
+      },
+      {
+        keys: ['inno64', 'inno'],
+        label: 'INNO64 子系列',
+        series: [
+          'Standard（常规亚克力盒）',
+          'LBWK 联名系列',
+          'Event Special（展会限定）',
+          'Motorsport / JDM 赛道系列',
+          'Chase（电镀隐藏）'
+        ]
+      },
+      {
+        keys: ['tarmac'],
+        label: 'Tarmac Works 子系列',
+        series: [
+          'Hobby64',
+          'Global64',
+          'Road64',
+          'Collaboration（联名系列）',
+          'Container（集装箱版）'
+        ]
+      },
+      {
+        keys: ['kyosho', '京商'],
+        label: 'Kyosho 子系列',
+        series: [
+          'CVS（便利店 1:64）',
+          'Beads Collection',
+          'Original 1:18 / 1:43',
+          'Samurai（武士树脂）',
+          'Mini-Z'
+        ]
+      },
+      {
+        keys: ['autoart', '奥托'],
+        label: 'AUTOart 子系列',
+        series: [
+          'Signature（签名版）',
+          'Composite（复合材质）',
+          'Millennium（千禧版）',
+          'Performance（性能版）',
+          'Motorsport（赛车版）'
+        ]
+      },
+      {
+        keys: ['pop race', 'poprace'],
+        label: 'Pop Race 子系列',
+        series: [
+          'Standard 1:64',
+          'PR64 引擎盖可开系列',
+          'Pandem / Singer / EVA 联名',
+          'Event Exclusive（展会限定）'
+        ]
+      },
+      {
+        keys: ['拓意', 'xcartoys'],
+        label: '拓意 子系列',
+        series: [
+          '常规民用系列',
+          '警车/工程特种系列',
+          'JDM / 改装系列',
+          '场景礼盒套装'
+        ]
+      },
+      {
+        keys: ['微影', 'tiny'],
+        label: '微影 Tiny 子系列',
+        series: [
+          '香港/城市微缩系列',
+          '警车/消防/巴士系列',
+          'BD 合金车系列'
+        ]
+      },
+      {
+        keys: ['bburago', '比美高'],
+        label: 'Bburago 子系列',
+        series: [
+          'F1 赛车系列',
+          'Signature（高端签名版）',
+          'Race & Play（常规版）',
+          'Ferrari 官方授权系列'
+        ]
+      },
+      {
+        keys: ['spark'],
+        label: 'Spark 子系列',
+        series: [
+          'F1 / Le Mans 1:43',
+          'Sparky 1:64',
+          '1:18 树脂赛车系列'
+        ]
+      },
+      {
+        keys: ['lcd'],
+        label: 'LCD Models 子系列',
+        series: [
+          '1:64 合金系列',
+          '1:18 全开合金系列',
+          '1:43 精品系列'
+        ]
+      },
+      {
+        keys: ['majorette', '美捷轮'],
+        label: 'Majorette 子系列',
+        series: [
+          'Premium Cars',
+          'Deluxe Cars',
+          'Vintage / Racing',
+          'Tune Ups'
+        ]
+      }
     ];
 
     // ==================== STATE ====================
@@ -1371,6 +1679,7 @@
               <div class="aspect-[4/3] w-full overflow-hidden relative bg-slate-900">
                 ${renderCardMedia(car)}
                 <div class="absolute top-2 right-2 flex items-center gap-1">
+                  ${car.wishlist ? `<span class="px-1.5 py-0.5 rounded-md text-[10px] font-semibold bg-rose-600/90 backdrop-blur-sm text-white">♥ 愿望</span>` : ''}
                   ${car.version ? `<span class="px-1.5 py-0.5 rounded-md text-[10px] font-semibold bg-black/55 backdrop-blur-sm text-white">${esc(car.version)}</span>` : ''}
                 </div>
               </div>
@@ -1681,9 +1990,11 @@
       const actions = document.getElementById('modal-photo-actions');
       const coverBtn = document.getElementById('btn-set-cover-photo');
 
+      const fsBtn = document.getElementById('btn-photo-fullscreen');
       if (count > 0) {
-        preview.innerHTML = `<img src="${photos[state.modalPhotoIdx]}" class="w-full h-full object-contain bg-black/40" />`;
+        preview.innerHTML = `<img src="${photos[state.modalPhotoIdx]}" title="点击全屏查看" class="modal-preview-img cursor-zoom-in w-full h-full object-contain bg-black/40" />`;
         actions.classList.remove('hidden');
+        fsBtn.classList.remove('hidden');
         coverBtn.classList.toggle('hidden', state.modalPhotoIdx === 0);
         prevBtn.classList.toggle('hidden', count <= 1);
         nextBtn.classList.toggle('hidden', count <= 1);
@@ -1691,6 +2002,7 @@
         const car = state.editingId ? state.cars.find(c => c.id === state.editingId) : null;
         preview.innerHTML = car ? renderCardMedia({ ...car, id: '__preview_empty__' }) : `<div class="text-xs text-slate-400 text-center p-4">暂未上传图片（最多可添加 5 张）</div>`;
         actions.classList.add('hidden');
+        fsBtn.classList.add('hidden');
         prevBtn.classList.add('hidden');
         nextBtn.classList.add('hidden');
       }
@@ -1742,6 +2054,96 @@
       }
     }
 
+    function updateSeriesDropdownForBrand(brandText, preferredSeries = '') {
+      const selectEl = document.getElementById('select-series-dynamic');
+      const labelEl = document.getElementById('label-series-dynamic');
+      const customEl = document.getElementById('input-series-custom');
+      const raw = (brandText || '').trim();
+      const lower = raw.toLowerCase();
+
+      if (!raw) {
+        labelEl.textContent = '模型子系列（请先输入模型品牌）';
+        selectEl.disabled = true;
+        selectEl.innerHTML = '<option value="">请先选择或输入模型品牌</option>';
+        customEl.classList.add('hidden');
+        customEl.value = '';
+        return;
+      }
+
+      selectEl.disabled = false;
+      const matched = BRAND_SERIES_CATALOG.find(item => item.keys.some(k => lower.includes(k)));
+      let options = [];
+      if (matched) {
+        labelEl.textContent = matched.label;
+        options = [...matched.series];
+      } else {
+        labelEl.textContent = `${raw} 子系列`;
+        options = ['常规版', '限定版 / 特别版', '赛车涂装版', '合金精品系列', '树脂手工系列'];
+      }
+
+      const pref = (preferredSeries || '').trim();
+      let isCustom = false;
+      if (pref && !options.includes(pref)) {
+        if (matched && pref !== '__custom__') {
+          options.push(pref);
+        } else if (pref !== '__custom__') {
+          isCustom = true;
+        }
+      }
+
+      selectEl.innerHTML =
+        options.map(opt => `<option value="${esc(opt)}">${esc(opt)}</option>`).join('') +
+        `<option value="__custom__">其他（手动输入系列名）</option>`;
+
+      if (isCustom) {
+        selectEl.value = '__custom__';
+        customEl.classList.remove('hidden');
+        customEl.value = pref;
+      } else {
+        selectEl.value = pref && options.includes(pref) ? pref : options[0];
+        customEl.classList.add('hidden');
+        customEl.value = '';
+      }
+    }
+
+    // ==================== FULLSCREEN PHOTO LIGHTBOX ====================
+    const lightboxState = { photos: [], index: 0, title: '' };
+
+    function renderLightbox() {
+      const { photos, index, title } = lightboxState;
+      if (!photos.length) return;
+      document.getElementById('lightbox-title').textContent = title || '车模高清图览';
+      document.getElementById('lightbox-counter').textContent = `${index + 1} / ${photos.length}`;
+      document.getElementById('lightbox-img').src = photos[index];
+      document.getElementById('btn-lightbox-prev').classList.toggle('hidden', photos.length <= 1);
+      document.getElementById('btn-lightbox-next').classList.toggle('hidden', photos.length <= 1);
+
+      const thumbs = document.getElementById('lightbox-thumbs');
+      if (photos.length > 1) {
+        thumbs.innerHTML = photos.map((src, i) => `
+          <button type="button" data-lb-idx="${i}" class="lb-thumb w-14 h-10 rounded-lg overflow-hidden border-2 shrink-0 transition ${i === index ? 'border-rose-500 opacity-100 scale-105' : 'border-white/20 opacity-55 hover:opacity-90'}">
+            <img src="${src}" class="w-full h-full object-cover" />
+          </button>
+        `).join('');
+      } else {
+        thumbs.innerHTML = '';
+      }
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function openLightbox(photos, startIdx = 0, title = '') {
+      if (!photos || !photos.length) return;
+      lightboxState.photos = photos;
+      lightboxState.index = Math.max(0, Math.min(photos.length - 1, startIdx));
+      lightboxState.title = title;
+      renderLightbox();
+      document.getElementById('photo-lightbox').classList.remove('hidden');
+    }
+
+    function closeLightbox() {
+      document.getElementById('photo-lightbox').classList.add('hidden');
+    }
+
     function openCarModal(carId = null) {
       state.editingId = carId;
       const form = document.getElementById('car-form');
@@ -1754,19 +2156,30 @@
         document.getElementById('modal-subtitle').textContent = `${car.brand || ''} · ${shortSeries(car.series)} · No.${car.number || '-'}`;
         deleteBtn.classList.remove('hidden');
 
+        form.reset();
         Object.keys(car).forEach(k => {
-          if (form.elements[k]) form.elements[k].value = car[k] == null ? '' : car[k];
+          const el = form.elements[k];
+          if (!el) return;
+          if (el.type === 'checkbox') el.checked = Boolean(car[k]);
+          else el.value = car[k] == null ? '' : car[k];
         });
+        if (!car.category) form.elements.category.value = '模型车';
+        if (!car.material) form.elements.material.value = '合金 (Diecast)';
+        if (car.racingLivery == null && (car.color || '').includes('赛事')) form.elements.racingLivery.checked = true;
+        updateSeriesDropdownForBrand(car.manufacturer || '', car.series || '');
         state.modalPhotos = [...getCarImages(carId)];
         state.modalPhotoIdx = 0;
       } else {
-        document.getElementById('modal-title').textContent = '新增车模藏品';
-        document.getElementById('modal-subtitle').textContent = '填写参数并可上传最多 5 张实拍图';
+        document.getElementById('modal-title').textContent = '添加收藏品';
+        document.getElementById('modal-subtitle').textContent = '先输入模型品牌即可自动匹配对应子系列';
         deleteBtn.classList.add('hidden');
         form.reset();
-        form.elements.manufacturer.value = '多美卡（Tomica）';
+        form.elements.category.value = '模型车';
+        form.elements.manufacturer.value = '';
+        form.elements.material.value = '合金 (Diecast)';
         form.elements.quantity.value = 1;
         form.elements.buyDate.value = new Date().toISOString().slice(0, 10);
+        updateSeriesDropdownForBrand('', '');
         state.modalPhotos = [];
         state.modalPhotoIdx = 0;
       }
@@ -2366,31 +2779,94 @@
         renderModalPhotoGallery();
       });
 
+      // Quantity stepper buttons
+      document.getElementById('btn-qty-minus').addEventListener('click', () => {
+        const inp = document.getElementById('input-qty');
+        inp.value = Math.max(1, (parseInt(inp.value, 10) || 1) - 1);
+      });
+      document.getElementById('btn-qty-plus').addEventListener('click', () => {
+        const inp = document.getElementById('input-qty');
+        inp.value = (parseInt(inp.value, 10) || 1) + 1;
+      });
+
+      // Dynamic Brand -> Series linkage
+      document.getElementById('input-manufacturer').addEventListener('input', (e) => {
+        updateSeriesDropdownForBrand(e.target.value, '');
+      });
+      document.getElementById('select-series-dynamic').addEventListener('change', (e) => {
+        const customEl = document.getElementById('input-series-custom');
+        customEl.classList.toggle('hidden', e.target.value !== '__custom__');
+        if (e.target.value === '__custom__') customEl.focus();
+      });
+
+      // Fullscreen Lightbox triggers
+      const openModalPhotoFullscreen = () => {
+        if (!state.modalPhotos.length) return;
+        const nameVal = document.getElementById('car-form').elements.name.value.trim();
+        openLightbox(state.modalPhotos, state.modalPhotoIdx, nameVal || '车模图片预览');
+      };
+      document.getElementById('btn-photo-fullscreen').addEventListener('click', openModalPhotoFullscreen);
+      document.getElementById('modal-photo-preview').addEventListener('click', (e) => {
+        if (e.target.classList.contains('modal-preview-img')) openModalPhotoFullscreen();
+      });
+
+      document.getElementById('btn-close-lightbox').addEventListener('click', closeLightbox);
+      document.getElementById('lightbox-stage').addEventListener('click', (e) => {
+        if (e.target.id === 'lightbox-stage') closeLightbox();
+      });
+      document.getElementById('btn-lightbox-prev').addEventListener('click', () => {
+        if (lightboxState.photos.length <= 1) return;
+        lightboxState.index = (lightboxState.index - 1 + lightboxState.photos.length) % lightboxState.photos.length;
+        renderLightbox();
+      });
+      document.getElementById('btn-lightbox-next').addEventListener('click', () => {
+        if (lightboxState.photos.length <= 1) return;
+        lightboxState.index = (lightboxState.index + 1) % lightboxState.photos.length;
+        renderLightbox();
+      });
+      document.getElementById('lightbox-thumbs').addEventListener('click', (e) => {
+        const btn = e.target.closest('.lb-thumb');
+        if (!btn) return;
+        lightboxState.index = parseInt(btn.dataset.lbIdx, 10) || 0;
+        renderLightbox();
+      });
+
       // Save form
       document.getElementById('car-form').addEventListener('submit', (e) => {
         e.preventDefault();
         const fd = new FormData(e.target);
+        const selSeries = document.getElementById('select-series-dynamic').value;
+        const customSeries = document.getElementById('input-series-custom').value.trim();
+        const finalSeries = selSeries === '__custom__' ? (customSeries || '其他') : (selSeries || '');
+        const existingCar = state.editingId ? state.cars.find(c => c.id === state.editingId) : null;
         const obj = {
           id: state.editingId || ('car_' + Date.now()),
+          category: fd.get('category') || '模型车',
           name: (fd.get('name') || '').trim(),
+          quantity: fd.get('quantity') ? Math.max(1, parseInt(fd.get('quantity'), 10)) : 1,
+          wishlist: Boolean(e.target.elements.wishlist && e.target.elements.wishlist.checked),
+          manufacturer: (fd.get('manufacturer') || '').trim(),
+          series: finalSeries,
+          scale: (fd.get('scale') || '').trim(),
           brand: (fd.get('brand') || '').trim() || '其他',
           carLine: (fd.get('carLine') || '').trim(),
           chassis: (fd.get('chassis') || '').trim(),
+          modelYear: fd.get('modelYear') ? parseInt(fd.get('modelYear'), 10) : null,
+          tuner: (fd.get('tuner') || '').trim(),
           color: (fd.get('color') || '').trim(),
-          series: fd.get('series') || 'Premium（黑盒）',
+          racingLivery: Boolean(e.target.elements.racingLivery && e.target.elements.racingLivery.checked),
+          material: fd.get('material') || '合金 (Diecast)',
+          number: (fd.get('number') || '').trim(),
           style: fd.get('style') || '普版',
           version: fd.get('version') || '国行',
-          number: (fd.get('number') || '').trim(),
-          scale: (fd.get('scale') || '').trim(),
-          modelYear: fd.get('modelYear') ? parseInt(fd.get('modelYear'), 10) : null,
           price: fd.get('price') ? Math.round(parseFloat(fd.get('price')) * 100) / 100 : 0,
-          quantity: fd.get('quantity') ? Math.max(1, parseInt(fd.get('quantity'), 10)) : 1,
+          originalPrice: fd.get('originalPrice') ? Math.round(parseFloat(fd.get('originalPrice')) * 100) / 100 : null,
+          shop: (fd.get('shop') || '').trim(),
           buyDate: fd.get('buyDate') || '',
           prodDate: fd.get('prodDate') || '',
-          manufacturer: (fd.get('manufacturer') || '').trim() || '多美卡（Tomica）',
           imageFile: (fd.get('imageFile') || '').trim(),
           notes: (fd.get('notes') || '').trim(),
-          intro: (fd.get('intro') || '').trim(),
+          intro: existingCar ? (existingCar.intro || '') : '',
         };
 
         if (state.editingId) {
@@ -2541,9 +3017,22 @@
       // Keyboard shortcuts (Windows desktop)
       document.addEventListener('keydown', (e) => {
         const tag = (e.target && e.target.tagName) || '';
+        const lbOpen = !document.getElementById('photo-lightbox').classList.contains('hidden');
+        if (lbOpen) {
+          if (e.key === 'Escape') closeLightbox();
+          else if (e.key === 'ArrowLeft' && lightboxState.photos.length > 1) {
+            lightboxState.index = (lightboxState.index - 1 + lightboxState.photos.length) % lightboxState.photos.length;
+            renderLightbox();
+          } else if (e.key === 'ArrowRight' && lightboxState.photos.length > 1) {
+            lightboxState.index = (lightboxState.index + 1) % lightboxState.photos.length;
+            renderLightbox();
+          }
+          return;
+        }
         if (e.key === 'Escape') {
           closeCarModal();
           document.getElementById('confirm-modal').classList.add('hidden');
+          closeWallpaperModal();
         } else if (e.key === '/' && !['INPUT', 'TEXTAREA', 'SELECT'].includes(tag)) {
           e.preventDefault();
           switchView('gallery');
